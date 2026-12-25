@@ -1,8 +1,17 @@
-# SUPER POWER CAMERA 📷⚡ v3.3.0
+# SUPER POWER CAMERA 📷⚡ v3.4.0
 
 ফোনটাই এখন মাথা-নষ্ট ক্যামেরা — হাই-রেজ লাইভ মনিটর, হাতের ইশারায় ম্যাজিক সার্কেল সুপার পাওয়ার, ফেস AI, ভয়ংকর ফিউচারিস্টিক ফিল্টার, কোডিং ওভারলে।
 
-**Developer:** MEHEBUB HASAN SHIMUL · **CYBER TEAM HELP** · v3.3.0
+**Developer:** MEHEBUB HASAN SHIMUL · **CYBER TEAM HELP** · v3.4.0
+
+## v3.4.0 ফুলস্ক্রিন অ্যাপ + হাত কন্ট্রোল + 62 ফিল্টার + Bangabandhu/Starlink
+- ⛶ **সত্যিকারের ফুলস্ক্রিন (Android immersive)**: অ্যাপে সিস্টেম বার লুকানো থাকে (ব্রাউজার নয়), ফুলস্ক্রিন বাটনে অন/অফ; ওয়েবে Fullscreen API fallback
+- 🎨 **62 ফিল্টার** (আগের 44 + নতুন 18: Cinematic, HDR Pro, Portrait Studio, Golden Skin, Neon City, Film 35mm, Moody, Pastel, Emerald, Ruby, Sapphire, Monochrome Pro, Infrared Sim, Ultraviolet, Sunset Pro, Ocean Deep, Crystal Clear, Hacker Green)
+- 🖐️ **হাত কন্ট্রোল** (স্মার্ট ট্যাব): হ্যাকার-সবুজ হাত কার্সর — পিঞ্চ করে প্যানেল টেনে সরাও, কোণায় পিঞ্চে ছোট/বড়, দুই হাত পিঞ্চে resize, ☝️ আঙুলে স্ক্রল, ✊ মুঠো ধরে প্যানেল বন্ধ (✕), খোলা হাত সোয়াইপে প্যানেল খোলো/বন্ধ, পিঞ্চ-ট্যাপে বাটন ক্লিক; জায়গা/সাইজ মনে থাকে
+- 🌙 **Night Vision MAX** আরও উজ্জ্বল + **কম আলোতে হাত ডিটেক্ট**: অন্ধকারে হাত-মডেলে brightness-boost করা ফ্রেম যায়, confidence কমানো — নাইট ভিশনেও আঙুলের ম্যাজিক চলবে
+- 🖼️ **Background person mask** আরও নির্ভুল: feathered edge + temporal smoothing (ঝাপসা/কাঁপা কম), মানুষ ঠিক থাকে; 🎭 **মাস্ক ফেসে ঠিকঠাক**: face landmark চোখের অবস্থান + smoothing, মাস্ক কাঁপে না
+- 🛰️ **স্যাটেলাইট সিলেক্টর নামসহ**: ISS (লাইভ API) · 🇧🇩 **BangabandhuSat-1** (NORAD 43463, GEO 119.1°E) · ✨ **Starlink-35962** (NORAD 66518) — আসল TLE (CelesTrak ডাটা) থেকে SGP4 লাইভ হিসাব: অবস্থান/উচ্চতা/গতি/তোমার লোকেশন থেকে দূরত্ব ও আকাশে উচ্চতা; Google Maps লিংকে অবস্থান (ভুয়া "Google live" নয় — ডাটা পাবলিক ওপেন সোর্স)
+- আগের সব অক্ষত (ফিক্সড মূল UI, ছোট প্যানেল + ✕, দুই-ফোন কল, আপডেট পপআপ latest-এ আসে না); versionCode 16, একই stable signing, আনইনস্টল ছাড়া আপডেট
 
 ## v3.3.0 দুই-ফোন ভিডিও কল + Play Store প্রস্তুতি
 - 📞 **দুই ফোন ভিডিও কল** (স্মার্ট ট্যাব): রুম বানাও → ৬-অক্ষরের কোড + শেয়ার লিংক → বন্ধু কোড বসিয়ে Join; WebRTC peer-to-peer (PeerJS সিগন্যালিং), মিউট/ক্যামেরা বদল/কল শেষ, ছোট draggable প্যানেল + উপরে ✕; `?room=CODE` লিংকে কোড নিজে বসে। ভিডিও সার্ভারে সেভ হয় না; কড়া NAT-এ TURN ছাড়া যুক্ত নাও হতে পারে

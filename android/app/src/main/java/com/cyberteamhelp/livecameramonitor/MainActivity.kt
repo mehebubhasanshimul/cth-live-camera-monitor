@@ -103,8 +103,8 @@ class MainActivity : Activity() {
         @JavascriptInterface
         fun appVersion(): String = try {
             @Suppress("DEPRECATION")
-            packageManager.getPackageInfo(packageName, 0).versionName ?: "2.8.0"
-        } catch (_: Exception) { "2.8.0" }
+            packageManager.getPackageInfo(packageName, 0).versionName ?: "3.4.0"
+        } catch (_: Exception) { "3.4.0" }
 
         /** In-app update: download the release APK and open the system installer.
          *  Same package + stable signing key => in-place update, no uninstall. */
@@ -246,6 +246,24 @@ class MainActivity : Activity() {
                         ), 8
                     )
                 } catch (_: Exception) { notifyLocationPermission(false) }
+            }
+        }
+
+        /** True fullscreen (immersive) — this is an app, not a browser. */
+        @JavascriptInterface
+        fun setFullscreen(on: Boolean) {
+            runOnUiThread {
+                try {
+                    if (on) hideSystemBars()
+                    else if (Build.VERSION.SDK_INT >= 30) {
+                        window.insetsController?.show(
+                            WindowInsets.Type.statusBars() or WindowInsets.Type.navigationBars()
+                        )
+                    } else {
+                        @Suppress("DEPRECATION")
+                        window.decorView.systemUiVisibility = View.SYSTEM_UI_FLAG_LAYOUT_STABLE
+                    }
+                } catch (_: Exception) { }
             }
         }
 
