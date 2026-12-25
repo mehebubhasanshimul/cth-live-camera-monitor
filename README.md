@@ -1,8 +1,16 @@
-# SUPER POWER CAMERA 📷⚡ v2.9.0
+# SUPER POWER CAMERA 📷⚡ v3.0.0
 
 ফোনটাই এখন মাথা-নষ্ট ক্যামেরা — হাই-রেজ লাইভ মনিটর, হাতের ইশারায় ম্যাজিক সার্কেল সুপার পাওয়ার, ফেস AI, ভয়ংকর ফিউচারিস্টিক ফিল্টার, কোডিং ওভারলে।
 
-**Developer:** MEHEBUB HASAN SHIMUL · **CYBER TEAM HELP** · v2.9.0
+**Developer:** MEHEBUB HASAN SHIMUL · **CYBER TEAM HELP** · v3.0.0
+
+## v3.0.0 Pro Studio (🚀 প্রো ট্যাব)
+- 📷📷 Dual Camera PiP (ফোন সাপোর্ট করলে সামনে+পেছনে একসাথে, PiP টেনে সরানো যায়; না করলে সৎ বার্তা) · 🌐 360 Panorama গাইড + stitch সেভ · 🎛️ Pro Manual ISO/Exposure/Focus/White Balance (track constraint সাপোর্ট অনুযায়ী)
+- 🔇 AI Noise Remove (mic noiseSuppression/echoCancellation + level মিটার + ভিডিও denoise লুক) · 🎙️ Voice Control বাংলা/English · ✌️ Gesture Shutter (Peace ধরলেই ছবি) · 🎯 AI Auto-Frame · 💬 Live Subtitle
+- 🖼️ Background Replace (MediaPipe segmentation, blur/cyber/green/sunset; fallbackসহ) · ✨ Beauty + Skin Tone স্লাইডার
+- 🔳 QR Scan (BarcodeDetector/jsQR fallback) · 📄 Document Scan (edge-enhance crop সেভ) · 🧮 Math Solve (নিরাপদ parser, eval নেই) + Math OCR (Tesseract, প্রথমবার ইন্টারনেট)
+- 🎨 AR Sticker (টেনে সরাও) · 🖼️ Gallery Editor (ফিল্টার/crop/লেখা/সেভ) · ☁️ Backup Export/Import (JSON ফাইল, নিজের cloud-এ রাখো — ভুয়া cloud নেই) · 🔴 Live Stream Mode overlay + RTMP/OBS গাইড (ব্রাউজার থেকে সরাসরি RTMP হয় না, সৎভাবে লেখা)
+- আগের সব অক্ষত: compact প্যানেল, 44 ফিল্টার, মাস্ক, থার্মাল/X-Ray সিম, স্যাটেলাইট, WiFi, ফেস AI; versionCode 12, একই stable signing, আনইনস্টল ছাড়া আপডেট
 
 ## v2.9.0 ছোট Overlay প্যানেল
 - 🪟 সব overlay স্ক্রিন (সেটিংস dock, স্যাটেলাইট, ভি-ক্যাম, এয়ার টাইপ, WiFi, ফেস AI, মুভমেন্ট, কোড) এখন কোডিং প্যানেলের মতো ছোট/compact — ভিতরে স্ক্রল হবে, মুখ/ক্যামেরা ঢাকবে না
