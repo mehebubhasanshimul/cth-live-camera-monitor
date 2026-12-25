@@ -276,6 +276,18 @@ body.ov-off-vcam #vcamPanel,body.ov-off-telemetry #telemetry,body.ov-off-gesture
 #streamOverlay i{width:10px;height:10px;border-radius:50%;background:#ff2244;animation:pulse 1s infinite;flex:none}
 body.denoise #cam{filter:brightness(104%) contrast(103%) saturate(104%) blur(.45px)!important}
 body.beautyOn #cam{filter:brightness(var(--beautyBright,100%)) sepia(var(--skinSepia,0)) blur(var(--beautyBlur,0px))!important}
+
+/* v3.1.0 draggable/resizable premium overlays */
+.dragPanel{box-shadow:0 22px 55px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.3)}
+.dragHandle{display:flex;align-items:center;justify-content:center;gap:10px;margin:-6px -6px 10px;padding:7px 10px;border-radius:14px;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;background:linear-gradient(90deg,rgba(34,211,238,.22),rgba(232,121,249,.22),rgba(251,191,36,.18));border:1px solid rgba(255,255,255,.25);backdrop-filter:blur(10px)}
+.dragHandle:active{cursor:grabbing}
+.dragDots{font-size:15px;color:var(--cyan);letter-spacing:2px;text-shadow:0 0 10px var(--cyan)}
+.dragLbl{font-size:10.5px;font-weight:900;letter-spacing:.08em;color:#e0f2fe}
+.dragWhole{cursor:grab;touch-action:none}
+.resizeGrip{position:absolute;right:3px;bottom:3px;width:26px;height:26px;z-index:40;cursor:nwse-resize;touch-action:none;border-radius:8px;background:linear-gradient(135deg,transparent 46%,var(--cyan) 48%,var(--cyan) 56%,transparent 58%,transparent 66%,var(--mag) 68%,var(--mag) 76%,transparent 78%);filter:drop-shadow(0 0 6px rgba(34,211,238,.8));opacity:.9}
+.dragging{box-shadow:0 30px 80px rgba(0,0,0,.7),0 0 0 2px var(--cyan),0 0 34px rgba(34,211,238,.55)!important;transition:none!important}
+#telemetry{pointer-events:auto}
+#controls .resizeGrip,#topbar .resizeGrip{display:none}
 </style>
 </head>
 <body>
@@ -351,7 +363,7 @@ body.beautyOn #cam{filter:brightness(var(--beautyBright,100%)) sepia(var(--skinS
       <button class="ghostBtn" id="demoBtn">ক্যামেরা ছাড়া ডেমো মোড দেখো</button>
       <div id="errBox" role="alert"></div>
       <div class="feat"><span>4K-Ready Camera</span><span>✋ Finger Magic</span><span>44 Filters</span><span>Pro Presets</span><span>🧠 Face AI</span><span>🌙 Night Vision</span><span>🩻 X-Ray Sim</span><span>📶 WiFi</span><span>🏃 Motion</span><span>⌨️ Air Typing</span><span>🌡️ Thermal Sim</span><span>🛰️ Satellite Live</span><span>📴 Offline</span><span>RGB Frame</span><span>Live Coding</span><span>Photo + Video</span><span>In-App Update</span><span>📷📷 Dual PiP</span><span>🌐 Panorama</span><span>🎙️ Voice</span><span>🔳 QR</span><span>🧮 Math</span><span>🔴 Stream</span></div>
-      <p style="margin:14px 0 0;font-size:11px">MEHEBUB HASAN SHIMUL · CYBER TEAM HELP · v3.0.0<br>ক্যামেরা শুধু তোমার ফোনেই চলে — কোথাও আপলোড হয় না।</p>
+      <p style="margin:14px 0 0;font-size:11px">MEHEBUB HASAN SHIMUL · CYBER TEAM HELP · v3.1.0<br>ক্যামেরা শুধু তোমার ফোনেই চলে — কোথাও আপলোড হয় না।</p>
     </div>
   </div>
 
@@ -529,6 +541,8 @@ body.beautyOn #cam{filter:brightness(var(--beautyBright,100%)) sepia(var(--skinS
       <button class="chip on" data-overlay="gesture">✋ পাওয়ার ট্যাগ</button>
     </div>
     <p style="font-size:11px;color:var(--mut);line-height:1.6;margin:8px 0 0">যে overlay বন্ধ করবে সেটা স্ক্রিনে দেখাবে না (ফিচার চলতে থাকবে)। সব প্যানেল এখন ছোট — ভিতরে স্ক্রল হবে, মুখ ঢাকবে না। পছন্দ মনে থাকবে।</p>
+    <div class="chips" style="margin-top:8px"><button class="chip" id="layoutResetBtn">🧩 Layout Reset (প্যানেল আগের জায়গায়)</button></div>
+    <p style="font-size:11px;color:var(--mut);line-height:1.6;margin:8px 0 0">সব overlay প্যানেল (WiFi, স্যাটেলাইট, কোড, AI, সেটিংস ট্যাবসহ) উপরের ⠿ হ্যান্ডেল টেনে যেকোনো জায়গায় সরানো যায়, কোণার গ্রিপ টেনে ছোট/বড় করা যায়। জায়গা ও সাইজ মনে থাকবে।</p>
         <h3 style="margin-top:14px">🚀 Pro Studio — Dual / Panorama / Manual</h3>
     <div class="chips">
       <button class="chip" id="dualBtn">📷📷 Dual Camera PiP</button>
@@ -598,7 +612,7 @@ body.beautyOn #cam{filter:brightness(var(--beautyBright,100%)) sepia(var(--skinS
     <div class="proRow"><input id="streamTitle" type="text" placeholder="Stream title: SUPER POWER CAMERA LIVE"><button class="chip" id="streamCopyBtn">📋 RTMP গাইড কপি</button></div>
     <p class="proNote" id="streamInfo">Backup: সেটিংস JSON ফাইল হিসেবে export/import — নিজের Drive/Cloud-এ রাখো (ভুয়া cloud নেই, সার্ভারে কিছু যায় না)। Stream: ব্রাউজার/WebView থেকে সরাসরি RTMP পাঠানো যায় না; Stream Mode overlay + screen-share/OBS গাইড দেবে, stream key কখনো শেয়ার করো না।</p>
     <h3 style="margin-top:14px">⚙️ আপডেট</h3>
-    <div class="chips"><button class="chip" id="updateCheckBtn">🔄 আপডেট চেক করো (v3.0.0)</button></div>
+    <div class="chips"><button class="chip" id="updateCheckBtn">🔄 আপডেট চেক করো (v3.1.0)</button></div>
     <p style="font-size:11px;color:var(--mut);line-height:1.6;margin:8px 0 0">নতুন ভার্সন এলে অ্যাপের ভিতরেই পপআপ আসবে — Download চাপলেই আপডেট, আনইনস্টল লাগবে না (v2.0.0 থেকে)।</p>
   </div>
 
@@ -658,7 +672,7 @@ body.beautyOn #cam{filter:brightness(var(--beautyBright,100%)) sepia(var(--skinS
 const $=id=>document.getElementById(id);
 const cam=$("cam"),demo=$("demo"),startCard=$("startCard"),errBox=$("errBox"),toast=$("toast");
 let stream=null,facing="user",mirror=true,demoMode=false,recorder=null,chunks=[],recStart=0,recTimer=null;
-const APP_VERSION="3.0.0";
+const APP_VERSION="3.1.0";
 let filterName="none",resChoice=1080,fxMode="portal",captureMode="photo",perfMode="balanced",frameName="rainbow";
 const PERF={eco:{handsMs:190,particles:0.4,trail:9},balanced:{handsMs:110,particles:1,trail:18},ultra:{handsMs:65,particles:1.9,trail:30}};
 let gestureOn=false,faceOn=false,thermalOn=false,satOn=false;
@@ -2480,6 +2494,76 @@ P("streamCopyBtn").addEventListener("click",()=>{
   if(navigator.clipboard)navigator.clipboard.writeText(guide).then(()=>showToast("📋 RTMP গাইড কপি হয়েছে"));
   else note("streamInfo",guide)});
 window.__proStudio={solveMath,setDual,setNoise,version:APP_VERSION};
+})();
+
+
+/* ================= v3.1.0 draggable + resizable overlays ================= */
+(function(){
+const PANELS=["sheet","satPanel","vcamPanel","wifiPanel","motionPanel","airPanel","facePanel",
+  "codePanel","telemetry","gestureTag","thermalTag","subtitleBar","streamOverlay","panoGuide","pipCam","rail","topbar","controls"];
+const SMALL=new Set(["telemetry","gestureTag","thermalTag","subtitleBar","streamOverlay","panoGuide","rail","topbar","controls"]);
+let layout={};try{layout=JSON.parse(localStorage.getItem("cth-overlay-layout")||"{}")}catch(e){}
+function saveLayout(){try{localStorage.setItem("cth-overlay-layout",JSON.stringify(layout))}catch(e){}}
+function stageSize(){const r=$("screen").getBoundingClientRect();return{w:r.width,h:r.height}}
+function applySaved(el){
+  const s=layout[el.id];if(!s)return;
+  const{w,h}=stageSize();
+  el.style.left=Math.max(0,Math.min(s.left,w-60))+"px";
+  el.style.top=Math.max(0,Math.min(s.top,h-50))+"px";
+  el.style.right="auto";el.style.bottom="auto";el.style.transform="none";
+  if(s.width)el.style.width=Math.max(150,Math.min(s.width,w-8))+"px";
+  if(s.height){el.style.height=Math.max(90,Math.min(s.height,h-8))+"px";el.style.maxHeight="none"}
+}
+function persist(el){const r=el.getBoundingClientRect(),sr=$("screen").getBoundingClientRect();
+  layout[el.id]={left:Math.round(r.left-sr.left),top:Math.round(r.top-sr.top),
+    width:Math.round(r.width),height:Math.round(r.height)};saveLayout()}
+function makeDraggable(el){
+  if(!el||el.dataset.dragReady)return;el.dataset.dragReady="1";
+  el.classList.add("dragPanel");
+  let handle;
+  if(SMALL.has(el.id)){handle=el;el.classList.add("dragWhole")}
+  else{handle=document.createElement("div");handle.className="dragHandle";
+    handle.innerHTML='<span class="dragDots">⠿</span><span class="dragLbl">টেনে সরাও</span><span class="dragDots">⠿</span>';
+    el.insertBefore(handle,el.firstChild)}
+  const grip=document.createElement("div");grip.className="resizeGrip";grip.title="টেনে ছোট/বড় করো";
+  el.appendChild(grip);
+  let mode=null,start=null;
+  function begin(e,m){
+    if(m==="drag"&&e.target.closest("button,input,select,textarea,a,.chip,.ctl"))return;
+    const r=el.getBoundingClientRect(),sr=$("screen").getBoundingClientRect();
+    /* freeze current position so transform/bottom anchored panels move cleanly */
+    el.style.left=(r.left-sr.left)+"px";el.style.top=(r.top-sr.top)+"px";
+    el.style.right="auto";el.style.bottom="auto";el.style.transform="none";
+    if(m==="resize"){el.style.width=r.width+"px";el.style.height=r.height+"px";el.style.maxHeight="none"}
+    mode=m;start={x:e.clientX,y:e.clientY,left:r.left-sr.left,top:r.top-sr.top,w:r.width,h:r.height};
+    el.classList.add("dragging");el.style.zIndex=30;
+    try{(m==="drag"?handle:grip).setPointerCapture(e.pointerId)}catch(err){}
+    e.preventDefault();e.stopPropagation();
+  }
+  function move(e){if(!mode||!start)return;const{w,h}=stageSize();
+    if(mode==="drag"){
+      el.style.left=Math.max(-start.w+70,Math.min(start.left+e.clientX-start.x,w-70))+"px";
+      el.style.top=Math.max(0,Math.min(start.top+e.clientY-start.y,h-46))+"px";
+    }else{
+      el.style.width=Math.max(160,Math.min(start.w+e.clientX-start.x,w-4))+"px";
+      el.style.height=Math.max(96,Math.min(start.h+e.clientY-start.y,h-4))+"px";
+      el.style.maxHeight="none";
+    }}
+  function end(){if(!mode)return;mode=null;el.classList.remove("dragging");persist(el)}
+  handle.addEventListener("pointerdown",e=>begin(e,"drag"));
+  grip.addEventListener("pointerdown",e=>begin(e,"resize"));
+  [handle,grip].forEach(t=>{t.addEventListener("pointermove",move);
+    t.addEventListener("pointerup",end);t.addEventListener("pointercancel",end)});
+  applySaved(el);
+}
+PANELS.forEach(id=>makeDraggable($(id)));
+addEventListener("resize",()=>PANELS.forEach(id=>{const el=$(id);if(el&&layout[id])applySaved(el)}));
+function resetLayout(){layout={};saveLayout();
+  PANELS.forEach(id=>{const el=$(id);if(!el)return;
+    ["left","top","right","bottom","width","height","maxHeight","transform","zIndex"].forEach(p=>el.style[p]="")});
+  showToast("🧩 Layout reset — সব প্যানেল আগের জায়গায় ফিরেছে")}
+const rb=$("layoutResetBtn");if(rb)rb.addEventListener("click",resetLayout);
+window.__overlayLayout={reset:resetLayout,panels:PANELS};
 })();
 
 /* Android back button: close topmost panel first, exit only when nothing open */

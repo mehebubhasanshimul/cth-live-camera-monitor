@@ -1,8 +1,13 @@
-# SUPER POWER CAMERA 📷⚡ v3.0.0
+# SUPER POWER CAMERA 📷⚡ v3.1.0
 
 ফোনটাই এখন মাথা-নষ্ট ক্যামেরা — হাই-রেজ লাইভ মনিটর, হাতের ইশারায় ম্যাজিক সার্কেল সুপার পাওয়ার, ফেস AI, ভয়ংকর ফিউচারিস্টিক ফিল্টার, কোডিং ওভারলে।
 
-**Developer:** MEHEBUB HASAN SHIMUL · **CYBER TEAM HELP** · v3.0.0
+**Developer:** MEHEBUB HASAN SHIMUL · **CYBER TEAM HELP** · v3.1.0
+
+## v3.1.0 Draggable / Resizable Overlay
+- 🧩 সব overlay স্ক্রিন (সেটিংস/AI/স্মার্ট/প্রো ট্যাব প্যানেল, WiFi, স্যাটেলাইট, কোড, ফেস AI, মুভমেন্ট, এয়ার টাইপ, ভি-ক্যাম, Telemetry, ট্যাগ, সাবটাইটেল, Stream overlay, PiP, রেল) ⠿ হ্যান্ডেল টেনে যেকোনো জায়গায় সরানো যায়
+- ↔️ কোণার গ্রিপ টেনে ছোট/বড় করা যায়; জায়গা ও সাইজ localStorage-এ মনে থাকে; সেটিংসে **Layout Reset** বাটন
+- Premium glass হ্যান্ডেল/গ্রিপ, drag-এর সময় glow shadow; আগের সব অক্ষত (44 ফিল্টারসহ); versionCode 13, একই stable signing
 
 ## v3.0.0 Pro Studio (🚀 প্রো ট্যাব)
 - 📷📷 Dual Camera PiP (ফোন সাপোর্ট করলে সামনে+পেছনে একসাথে, PiP টেনে সরানো যায়; না করলে সৎ বার্তা) · 🌐 360 Panorama গাইড + stitch সেভ · 🎛️ Pro Manual ISO/Exposure/Focus/White Balance (track constraint সাপোর্ট অনুযায়ী)
