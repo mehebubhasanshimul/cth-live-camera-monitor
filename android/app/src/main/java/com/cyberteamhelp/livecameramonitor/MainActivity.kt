@@ -1,0 +1,287 @@
+package com.cyberteamhelp.livecameramonitor
+
+import android.Manifest
+import android.app.Activity
+import android.content.Intent
+import android.content.pm.PackageManager
+import android.net.Uri
+import android.os.Build
+import android.os.Bundle
+import android.view.View
+import android.view.ViewGroup
+import android.view.WindowInsets
+import android.view.WindowInsetsController
+import android.view.WindowManager
+import android.webkit.JavascriptInterface
+import android.webkit.PermissionRequest
+import android.webkit.RenderProcessGoneDetail
+import android.webkit.WebChromeClient
+import android.webkit.WebResourceRequest
+import android.webkit.WebResourceResponse
+import android.webkit.WebSettings
+import android.webkit.WebView
+import android.webkit.WebViewClient
+import android.content.ContentValues
+import android.os.Environment
+import android.provider.MediaStore
+import android.util.Base64
+import android.widget.Toast
+import java.io.ByteArrayInputStream
+
+/**
+ * Stable WebView host (v2.0.0 crash fix):
+ * - No camera permission request at launch (only when user picks Camera mode).
+ * - Assets served over https://appassets.androidplatform.net via shouldInterceptRequest
+ *   (secure origin for getUserMedia + ES module import; no file:// universal access).
+ * - Renderer-process-gone recovery instead of "keeps stopping".
+ * - Nullable WebView + guarded lifecycle, safe destroy.
+ */
+class MainActivity : Activity() {
+    private var web: WebView? = null
+
+    inner class Bridge {
+        @JavascriptInterface
+        fun hasCameraPermission(): Boolean =
+            checkSelfPermission(Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED
+
+        @JavascriptInterface
+        fun openUrl(url: String) {
+            runOnUiThread {
+                try {
+                    if (url.startsWith("https://")) {
+                        startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)))
+                    }
+                } catch (_: Exception) { }
+            }
+        }
+
+        @JavascriptInterface
+        fun shareText(text: String) {
+            runOnUiThread {
+                try {
+                    val i = Intent(Intent.ACTION_SEND).apply {
+                        type = "text/plain"
+                        putExtra(Intent.EXTRA_TEXT, text)
+                    }
+                    startActivity(Intent.createChooser(i, "CTH Live Camera Monitor"))
+                } catch (_: Exception) { }
+            }
+        }
+
+        @JavascriptInterface
+        fun saveFile(name: String, mime: String, base64: String) {
+            Thread {
+                try {
+                    val bytes = Base64.decode(base64, Base64.DEFAULT)
+                    val safe = name.replace(Regex("[^A-Za-z0-9._-]"), "_")
+                    if (Build.VERSION.SDK_INT >= 29) {
+                        val values = ContentValues().apply {
+                            put(MediaStore.Downloads.DISPLAY_NAME, safe)
+                            put(MediaStore.Downloads.MIME_TYPE, mime)
+                            put(MediaStore.Downloads.RELATIVE_PATH, Environment.DIRECTORY_DOWNLOADS)
+                        }
+                        val uri = contentResolver.insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, values)
+                            ?: throw Exception("Downloads খোলা যায়নি")
+                        contentResolver.openOutputStream(uri)?.use { it.write(bytes) }
+                            ?: throw Exception("লেখা যায়নি")
+                    } else {
+                        val dir = getExternalFilesDir(Environment.DIRECTORY_DOWNLOADS)
+                        java.io.File(dir, safe).writeBytes(bytes)
+                    }
+                    runOnUiThread { Toast.makeText(this@MainActivity, "সেভ হয়েছে: Downloads/$safe", Toast.LENGTH_LONG).show() }
+                } catch (e: Exception) {
+                    runOnUiThread { Toast.makeText(this@MainActivity, "সেভ হয়নি: " + e.message, Toast.LENGTH_LONG).show() }
+                }
+            }.start()
+        }
+
+        @JavascriptInterface
+        fun requestCamera() {
+            runOnUiThread {
+                try {
+                    if (hasCameraPermission()) notifyCameraPermission(true)
+                    else requestPermissions(arrayOf(Manifest.permission.CAMERA), 7)
+                } catch (_: Exception) { notifyCameraPermission(false) }
+            }
+        }
+    }
+
+    private fun notifyCameraPermission(granted: Boolean) {
+        try {
+            web?.evaluateJavascript(
+                "window.__cthCameraPermission && window.__cthCameraPermission($granted)", null
+            )
+        } catch (_: Exception) { }
+    }
+
+    override fun onRequestPermissionsResult(
+        requestCode: Int, permissions: Array<out String>, grantResults: IntArray
+    ) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults)
+        if (requestCode == 7) {
+            val granted = grantResults.isNotEmpty() &&
+                grantResults[0] == PackageManager.PERMISSION_GRANTED
+            // Resolve the JS promise only after Android has actually decided,
+            // so getUserMedia never races ahead of the permission dialog.
+            notifyCameraPermission(granted)
+            val pending = pendingPermissionRequest
+            pendingPermissionRequest = null
+            try {
+                if (pending != null) {
+                    val wanted = pending.resources.filter {
+                        it == PermissionRequest.RESOURCE_VIDEO_CAPTURE
+                    }.toTypedArray()
+                    if (granted && wanted.isNotEmpty()) pending.grant(wanted) else pending.deny()
+                }
+            } catch (_: Exception) { }
+        }
+    }
+
+    private var pendingPermissionRequest: PermissionRequest? = null
+
+    private fun hideSystemBars() {
+        try {
+            if (Build.VERSION.SDK_INT >= 28) {
+                window.attributes.layoutInDisplayCutoutMode =
+                    WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES
+            }
+            if (Build.VERSION.SDK_INT >= 30) {
+                window.setDecorFitsSystemWindows(false)
+                window.insetsController?.apply {
+                    hide(WindowInsets.Type.statusBars() or WindowInsets.Type.navigationBars())
+                    systemBarsBehavior =
+                        WindowInsetsController.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
+                }
+            } else {
+                @Suppress("DEPRECATION")
+                window.decorView.systemUiVisibility = (
+                    View.SYSTEM_UI_FLAG_FULLSCREEN or
+                    View.SYSTEM_UI_FLAG_HIDE_NAVIGATION or
+                    View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY or
+                    View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN or
+                    View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION or
+                    View.SYSTEM_UI_FLAG_LAYOUT_STABLE
+                )
+            }
+        } catch (_: Exception) { }
+    }
+
+    override fun onWindowFocusChanged(hasFocus: Boolean) {
+        super.onWindowFocusChanged(hasFocus)
+        if (hasFocus) hideSystemBars()
+    }
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        try { window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON) } catch (_: Exception) { }
+        hideSystemBars()
+        createWebView()
+    }
+
+    private fun createWebView() {
+        val w = WebView(this)
+        w.layoutParams = ViewGroup.LayoutParams(
+            ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT
+        )
+        w.settings.apply {
+            javaScriptEnabled = true
+            domStorageEnabled = true
+            mediaPlaybackRequiresUserGesture = false
+            loadWithOverviewMode = false
+            useWideViewPort = true
+            textZoom = 100
+            builtInZoomControls = false
+            displayZoomControls = false
+            setSupportZoom(false)
+            cacheMode = WebSettings.LOAD_DEFAULT
+            allowFileAccess = false
+            allowContentAccess = false
+        }
+        w.webViewClient = object : WebViewClient() {
+            override fun shouldInterceptRequest(
+                view: WebView, request: WebResourceRequest
+            ): WebResourceResponse? {
+                val url = request.url
+                if (url.host != "appassets.androidplatform.net") return null
+                val path = (url.path ?: "").removePrefix("/assets/")
+                if (path.isEmpty() || path.contains("..")) return null
+                return try {
+                    val mime = when {
+                        path.endsWith(".html") -> "text/html"
+                        path.endsWith(".js") -> "text/javascript"
+                        path.endsWith(".json") -> "application/json"
+                        path.endsWith(".svg") -> "image/svg+xml"
+                        path.endsWith(".png") -> "image/png"
+                        path.endsWith(".jpg") || path.endsWith(".jpeg") -> "image/jpeg"
+                        path.endsWith(".webp") -> "image/webp"
+                        else -> "application/octet-stream"
+                    }
+                    WebResourceResponse(mime, "UTF-8", assets.open(path))
+                } catch (_: Exception) {
+                    WebResourceResponse("text/plain", "UTF-8", 404, "Not Found",
+                        mapOf("Access-Control-Allow-Origin" to "*"),
+                        ByteArrayInputStream(ByteArray(0)))
+                }
+            }
+
+            override fun onRenderProcessGone(view: WebView, detail: RenderProcessGoneDetail): Boolean {
+                // WebView renderer died (common on HyperOS) — recreate instead of crashing the app.
+                try {
+                    (view.parent as? ViewGroup)?.removeView(view)
+                    view.destroy()
+                } catch (_: Exception) { }
+                if (web === view) web = null
+                createWebView()
+                return true
+            }
+        }
+        w.webChromeClient = object : WebChromeClient() {
+            override fun onPermissionRequest(request: PermissionRequest) {
+                runOnUiThread {
+                    try {
+                        val wanted = request.resources.filter {
+                            it == PermissionRequest.RESOURCE_VIDEO_CAPTURE
+                        }.toTypedArray()
+                        val granted = checkSelfPermission(Manifest.permission.CAMERA) ==
+                            PackageManager.PERMISSION_GRANTED
+                        if (wanted.isNotEmpty() && granted) request.grant(wanted)
+                        else if (wanted.isNotEmpty()) {
+                            // Ask Android first, then grant/deny this WebView request.
+                            pendingPermissionRequest = request
+                            requestPermissions(arrayOf(Manifest.permission.CAMERA), 7)
+                        } else request.deny()
+                    } catch (_: Exception) {
+                        try { request.deny() } catch (_: Exception) { }
+                    }
+                }
+            }
+        }
+        try { w.addJavascriptInterface(Bridge(), "AndroidBridge") } catch (_: Exception) { }
+        web = w
+        setContentView(w)
+        w.loadUrl("https://appassets.androidplatform.net/assets/index.html")
+    }
+
+    override fun onPause() {
+        super.onPause()
+        try { web?.onPause() } catch (_: Exception) { }
+    }
+
+    override fun onResume() {
+        super.onResume()
+        hideSystemBars()
+        try { web?.onResume() } catch (_: Exception) { }
+    }
+
+    override fun onDestroy() {
+        try {
+            web?.let { w ->
+                (w.parent as? ViewGroup)?.removeView(w)
+                w.stopLoading()
+                w.destroy()
+            }
+        } catch (_: Exception) { }
+        web = null
+        super.onDestroy()
+    }
+}
