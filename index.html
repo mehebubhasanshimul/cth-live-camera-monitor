@@ -288,6 +288,21 @@ body.beautyOn #cam{filter:brightness(var(--beautyBright,100%)) sepia(var(--skinS
 .dragging{box-shadow:0 30px 80px rgba(0,0,0,.7),0 0 0 2px var(--cyan),0 0 34px rgba(34,211,238,.55)!important;transition:none!important}
 #telemetry{pointer-events:auto}
 #controls .resizeGrip,#topbar .resizeGrip{display:none}
+/* v3.2.0: main UI fixed, only small overlays move; every panel top close X */
+#topbar,#rail,#controls{cursor:default!important}
+.panelCloseX{position:absolute;top:6px;right:6px;z-index:60;width:30px;height:30px;border-radius:50%;border:1px solid rgba(255,255,255,.45);background:linear-gradient(145deg,#e11d48,#7f1d1d);color:#fff;font-size:15px;font-weight:900;line-height:1;cursor:pointer;box-shadow:0 4px 16px rgba(225,29,72,.65),inset 0 1px 0 rgba(255,255,255,.5);display:flex;align-items:center;justify-content:center;padding:0}
+.panelCloseX:active{transform:scale(.92)}
+.dragHandle{padding-right:44px}
+#hackerPanel{position:absolute;left:10px;top:150px;width:min(300px,78vw);max-height:46vh;overflow:hidden;z-index:18;display:none;border-radius:16px;padding:0 12px 12px;background:rgba(0,10,4,.88);border:1px solid #22c55e;box-shadow:0 0 26px rgba(34,197,94,.5),inset 0 0 34px rgba(34,197,94,.14);backdrop-filter:blur(8px);color:#4ade80;font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
+#hackerPanel.on{display:block}
+#hackerPanel .hkHead{font-size:12px;font-weight:900;letter-spacing:.12em;color:#86efac;text-shadow:0 0 12px #22c55e;margin:2px 0 6px}
+#hackerStats{display:grid;grid-template-columns:1fr 1fr;gap:5px;font-size:10.5px;margin-bottom:8px}
+#hackerStats div{background:rgba(34,197,94,.1);border:1px solid rgba(74,222,128,.35);border-radius:9px;padding:5px 7px}
+#hackerStats b{color:#bbf7d0}
+#hackerTerm{height:132px;overflow:hidden;font-size:10.5px;line-height:1.55;white-space:pre-wrap;word-break:break-all;text-shadow:0 0 8px rgba(34,197,94,.8)}
+#hackerTerm .dim{color:#15803d}
+body.clean #hackerPanel{opacity:0;pointer-events:none}
+body.ov-off-hacker #hackerPanel{display:none!important}
 </style>
 </head>
 <body>
@@ -295,7 +310,7 @@ body.beautyOn #cam{filter:brightness(var(--beautyBright,100%)) sepia(var(--skinS
  <div id="frame"><div id="screen">
   <div id="demo"></div>
   <video id="cam" autoplay playsinline muted></video>
-  <div id="grid"></div><div id="horizon"></div><div id="scanOverlay"></div><canvas id="motionCanvas"></canvas><canvas id="thermalCanvas"></canvas><canvas id="bgCanvas"></canvas><canvas id="fx"></canvas><video id="pipCam" autoplay playsinline muted></video><div id="stickerLayer"></div><div id="panoGuide">🌐 0/8 ফ্রেম</div><div id="subtitleBar"></div><div id="streamOverlay"><i></i><span>LIVE</span><span id="streamOverlayTitle">SUPER POWER CAMERA LIVE</span></div><div id="vignette"></div><div id="flash"></div>
+  <div id="grid"></div><div id="horizon"></div><div id="scanOverlay"></div><canvas id="motionCanvas"></canvas><canvas id="thermalCanvas"></canvas><canvas id="bgCanvas"></canvas><canvas id="fx"></canvas><video id="pipCam" autoplay playsinline muted></video><div id="stickerLayer"></div><div id="panoGuide"><span id="panoText">🌐 0/8 ফ্রেম</span></div><div id="subtitleBar"><span id="subtitleText"></span></div><div id="streamOverlay"><i></i><span>LIVE</span><span id="streamOverlayTitle">SUPER POWER CAMERA LIVE</span></div><div id="vignette"></div><div id="flash"></div>
 
   <div id="topbar">
     <div class="brand">SUPER POWER CAMERA<small>MEHEBUB HASAN SHIMUL · CYBER TEAM HELP</small>
@@ -354,6 +369,17 @@ body.beautyOn #cam{filter:brightness(var(--beautyBright,100%)) sepia(var(--skinS
     <div id="codeLines"></div>
   </div>
 
+  <div id="hackerPanel" aria-label="হ্যাকার লাইভ স্ক্রিন">
+    <div class="hkHead">💻 HACKER LIVE — TERMINAL</div>
+    <div id="hackerStats">
+      <div>⚡ FPS <b id="hkFps">—</b></div><div>🔋 BATTERY <b id="hkBat">—</b></div>
+      <div>📶 NET <b id="hkNet">—</b></div><div>🕐 DHAKA <b id="hkClock">—</b></div>
+      <div>📷 CAM <b id="hkCam">—</b></div><div>🎨 FILTER <b id="hkFilter">—</b></div>
+    </div>
+    <div id="hackerTerm"></div>
+    <div style="font-size:9.5px;color:#15803d;margin-top:6px">শুধু নিজের ফোনের লাইভ স্ট্যাটস + টার্মিনাল লুক — কারো সিস্টেমে ঢোকা নয়।</div>
+  </div>
+
   <div id="startCard">
     <div class="card">
       <img class="logoImg" alt="SUPER POWER CAMERA আইকন" src="data:image/webp;base64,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">
@@ -363,7 +389,7 @@ body.beautyOn #cam{filter:brightness(var(--beautyBright,100%)) sepia(var(--skinS
       <button class="ghostBtn" id="demoBtn">ক্যামেরা ছাড়া ডেমো মোড দেখো</button>
       <div id="errBox" role="alert"></div>
       <div class="feat"><span>4K-Ready Camera</span><span>✋ Finger Magic</span><span>44 Filters</span><span>Pro Presets</span><span>🧠 Face AI</span><span>🌙 Night Vision</span><span>🩻 X-Ray Sim</span><span>📶 WiFi</span><span>🏃 Motion</span><span>⌨️ Air Typing</span><span>🌡️ Thermal Sim</span><span>🛰️ Satellite Live</span><span>📴 Offline</span><span>RGB Frame</span><span>Live Coding</span><span>Photo + Video</span><span>In-App Update</span><span>📷📷 Dual PiP</span><span>🌐 Panorama</span><span>🎙️ Voice</span><span>🔳 QR</span><span>🧮 Math</span><span>🔴 Stream</span></div>
-      <p style="margin:14px 0 0;font-size:11px">MEHEBUB HASAN SHIMUL · CYBER TEAM HELP · v3.1.0<br>ক্যামেরা শুধু তোমার ফোনেই চলে — কোথাও আপলোড হয় না।</p>
+      <p style="margin:14px 0 0;font-size:11px">MEHEBUB HASAN SHIMUL · CYBER TEAM HELP · v3.2.0<br>ক্যামেরা শুধু তোমার ফোনেই চলে — কোথাও আপলোড হয় না।</p>
     </div>
   </div>
 
@@ -441,6 +467,7 @@ body.beautyOn #cam{filter:brightness(var(--beautyBright,100%)) sepia(var(--skinS
       <button class="chip" data-smart="thermal">🌡️ Thermal Sim</button>
       <button class="chip" data-smart="satellite">🛰️ Satellite Live</button>
       <button class="chip" data-smart="telemetry">📟 Telemetry HUD</button>
+      <button class="chip" data-smart="hacker">💻 Hacker Live</button>
       <button class="chip" data-smart="offline">📴 Offline Cache</button>
     </div>
     <h3 style="margin-top:14px">🌡️ Thermal Palette (সিমুলেশন)</h3>
@@ -539,10 +566,11 @@ body.beautyOn #cam{filter:brightness(var(--beautyBright,100%)) sepia(var(--skinS
       <button class="chip on" data-overlay="vcam">🎥 ভি-ক্যাম</button>
       <button class="chip on" data-overlay="telemetry">📟 Telemetry</button>
       <button class="chip on" data-overlay="gesture">✋ পাওয়ার ট্যাগ</button>
+      <button class="chip on" data-overlay="hacker">💻 হ্যাকার লাইভ</button>
     </div>
     <p style="font-size:11px;color:var(--mut);line-height:1.6;margin:8px 0 0">যে overlay বন্ধ করবে সেটা স্ক্রিনে দেখাবে না (ফিচার চলতে থাকবে)। সব প্যানেল এখন ছোট — ভিতরে স্ক্রল হবে, মুখ ঢাকবে না। পছন্দ মনে থাকবে।</p>
     <div class="chips" style="margin-top:8px"><button class="chip" id="layoutResetBtn">🧩 Layout Reset (প্যানেল আগের জায়গায়)</button></div>
-    <p style="font-size:11px;color:var(--mut);line-height:1.6;margin:8px 0 0">সব overlay প্যানেল (WiFi, স্যাটেলাইট, কোড, AI, সেটিংস ট্যাবসহ) উপরের ⠿ হ্যান্ডেল টেনে যেকোনো জায়গায় সরানো যায়, কোণার গ্রিপ টেনে ছোট/বড় করা যায়। জায়গা ও সাইজ মনে থাকবে।</p>
+    <p style="font-size:11px;color:var(--mut);line-height:1.6;margin:8px 0 0">শুধু ছোট overlay স্ক্রিন (WiFi, স্যাটেলাইট, কোড, হ্যাকার, AI প্যানেল) ⠿ হ্যান্ডেল টেনে সরানো আর কোণার গ্রিপ টেনে ছোট/বড় করা যায়। ক্যামেরা বাটন, নিচের বার, রেল আর উপরের বার ফিক্সড — সরবে না। প্রতিটা প্যানেলের উপরে লাল ✕ কাটিং বাটনে বন্ধ হবে।</p>
         <h3 style="margin-top:14px">🚀 Pro Studio — Dual / Panorama / Manual</h3>
     <div class="chips">
       <button class="chip" id="dualBtn">📷📷 Dual Camera PiP</button>
@@ -672,7 +700,7 @@ body.beautyOn #cam{filter:brightness(var(--beautyBright,100%)) sepia(var(--skinS
 const $=id=>document.getElementById(id);
 const cam=$("cam"),demo=$("demo"),startCard=$("startCard"),errBox=$("errBox"),toast=$("toast");
 let stream=null,facing="user",mirror=true,demoMode=false,recorder=null,chunks=[],recStart=0,recTimer=null;
-const APP_VERSION="3.1.0";
+const APP_VERSION="3.2.0";
 let filterName="none",resChoice=1080,fxMode="portal",captureMode="photo",perfMode="balanced",frameName="rainbow";
 const PERF={eco:{handsMs:190,particles:0.4,trail:9},balanced:{handsMs:110,particles:1,trail:18},ultra:{handsMs:65,particles:1.9,trail:30}};
 let gestureOn=false,faceOn=false,thermalOn=false,satOn=false;
@@ -1596,6 +1624,7 @@ $("smartChips").addEventListener("click",e=>{
   else if(m==="thermal")setThermal(!thermalOn);
   else if(m==="satellite")setSatellite(!satOn);
   else if(m==="telemetry")setTelemetry(!telemetryOn);
+  else if(m==="hacker")setHacker(!hackerOn);
   else if(m==="offline")registerOffline(true);
 });
 /* Offline cache (web/PWA; APK already bundles the app) */
@@ -2154,7 +2183,7 @@ P("panoBtn").addEventListener("click",()=>{panoOn=!panoOn;panoFrames=[];P("panoB
   note("dualInfo",panoOn?"🌐 Panorama: ফোন ধীরে ডানে ঘোরাও, প্রতি ~45°-তে ‘Panorama ফ্রেম’ চাপো (মোট ৬–৮টা), শেষে Stitch সেভ।":"Panorama বন্ধ।")});
 P("panoShotBtn").addEventListener("click",()=>{if(!panoOn)return showToast("আগে Panorama শুরু করো");
   const cv=frameCanvas(960);if(!cv)return showToast("আগে ক্যামেরা চালু করো");
-  panoFrames.push(cv);P("panoGuide").textContent="🌐 "+panoFrames.length+"/8 ফ্রেম — আরো ডানে ঘুরে ফ্রেম নাও";
+  panoFrames.push(cv);P("panoText").textContent="🌐 "+panoFrames.length+"/8 ফ্রেম — আরো ডানে ঘুরে ফ্রেম নাও";
   showToast("Panorama ফ্রেম "+panoFrames.length+" নেওয়া হয়েছে")});
 P("panoDoneBtn").addEventListener("click",()=>{if(panoFrames.length<2)return showToast("কমপক্ষে ২টা ফ্রেম লাগবে");
   const H=Math.min(...panoFrames.map(c=>c.height)),overlap=0.72;
@@ -2237,7 +2266,7 @@ function startSpeech(){
     for(let i=e.resultIndex;i<e.results.length;i++){const t=e.results[i][0].transcript;
       if(e.results[i].isFinal)final+=t;else interim+=t}
     if(subtitleOn){const bar=P("subtitleBar");bar.style.display="block";
-      bar.textContent=(final||interim||"…").trim()||"…";
+      document.getElementById("subtitleText").textContent=(final||interim||"…").trim()||"…";
       clearTimeout(bar._t);bar._t=setTimeout(()=>{if(!subtitleOn)bar.style.display="none"},4000)}
     if(voiceOn&&final)voiceCommand(final.toLowerCase())};
   recog.onerror=e=>{if(e.error==="not-allowed")note("voiceInfo","⚠️ মাইক পার্মিশন বন্ধ — Allow দিয়ে আবার চালু করো।")};
@@ -2263,7 +2292,7 @@ P("voiceBtn").addEventListener("click",()=>{voiceOn=!voiceOn;P("voiceBtn").class
   if(voiceOn){if(startSpeech()){note("voiceInfo","🎙️ Voice Control শুনছে… বলো: “ছবি তোলো”, “রেকর্ড”, “ক্যামেরা বদলাও”, “নাইট ভিশন”।");showToast("🎙️ Voice Control চালু")}else voiceOn=false}
   else{stopSpeechIfIdle();note("voiceInfo","Voice Control বন্ধ।")}});
 P("subtitleBtn").addEventListener("click",()=>{subtitleOn=!subtitleOn;P("subtitleBtn").classList.toggle("on",subtitleOn);
-  if(subtitleOn){if(startSpeech()){P("subtitleBar").style.display="block";P("subtitleBar").textContent="💬 কথা বলো, লেখা এখানে আসবে…";showToast("💬 Live Subtitle চালু")}else subtitleOn=false}
+  if(subtitleOn){if(startSpeech()){P("subtitleBar").style.display="block";P("subtitleText").textContent="💬 কথা বলো, লেখা এখানে আসবে…";showToast("💬 Live Subtitle চালু")}else subtitleOn=false}
   else{stopSpeechIfIdle();P("subtitleBar").style.display="none"}});
 
 /* ---- Gesture shutter (peace hold) ---- */
@@ -2497,11 +2526,40 @@ window.__proStudio={solveMath,setDual,setNoise,version:APP_VERSION};
 })();
 
 
+/* ================= v3.2.0 Hacker Live screen ================= */
+let hackerOn=false,hackerTimer=null,hackerLine=0;
+const HK_LINES=["$ whoami","super-power-camera --live","$ scan --own-device only","[OK] camera stream locked","[OK] filters: 44 loaded","[OK] finger-magic engine ready","$ matrix --rain --green","01001000 01000001 01000011 01001011","[OK] face-ai on-device","[OK] satellite link standby","$ wifi --monitor","[OK] signal visualizer ready","$ thermal --simulation","[WARN] sim only, no thermal sensor","$ xray --simulation","[WARN] visual effect only","$ stream --overlay ready","[OK] all systems nominal","$ exit --never ;-) "];
+function hackerTick(){
+  const term=$("hackerTerm");if(!term)return;
+  const line=HK_LINES[hackerLine%HK_LINES.length];hackerLine++;
+  const div=document.createElement("div");
+  div.innerHTML='<span class="dim">root@spc:~</span> '+line.replace(/</g,"&lt;");
+  term.appendChild(div);
+  while(term.children.length>9)term.removeChild(term.firstChild);
+  const fps=$("telFps"),bat=$("telBat"),net=$("telNet");
+  if($("hkFps"))$("hkFps").textContent=fps?fps.textContent:"—";
+  if($("hkBat"))$("hkBat").textContent=bat?bat.textContent:"—";
+  if($("hkNet"))$("hkNet").textContent=net?net.textContent:(navigator.onLine?"ONLINE":"OFFLINE");
+  if($("hkClock"))$("hkClock").textContent=new Date().toLocaleTimeString("en-GB",{timeZone:"Asia/Dhaka",hour12:false});
+  if($("hkCam"))$("hkCam").textContent=($("resBadge")?$("resBadge").textContent:"—");
+  if($("hkFilter"))$("hkFilter").textContent=(typeof filterName!=="undefined"?filterName:"none");
+}
+function setHacker(on){
+  hackerOn=on;$("hackerPanel").classList.toggle("on",on);
+  const chip=document.querySelector('[data-smart="hacker"]');if(chip)chip.classList.toggle("on",on);
+  clearInterval(hackerTimer);hackerTimer=null;
+  if(on){hackerTick();hackerTimer=setInterval(hackerTick,900);
+    showToast("💻 Hacker Live চালু — টার্মিনাল + লাইভ স্ট্যাটস")}
+}
+window.__hacker={set:setHacker,get on(){return hackerOn}};
+
 /* ================= v3.1.0 draggable + resizable overlays ================= */
 (function(){
+/* v3.2.0: ONLY small overlay screens move/resize. Camera button, bottom bar,
+   rail and topbar are fixed main UI and are NOT in this list. */
 const PANELS=["sheet","satPanel","vcamPanel","wifiPanel","motionPanel","airPanel","facePanel",
-  "codePanel","telemetry","gestureTag","thermalTag","subtitleBar","streamOverlay","panoGuide","pipCam","rail","topbar","controls"];
-const SMALL=new Set(["telemetry","gestureTag","thermalTag","subtitleBar","streamOverlay","panoGuide","rail","topbar","controls"]);
+  "codePanel","hackerPanel","telemetry","gestureTag","thermalTag","subtitleBar","streamOverlay","panoGuide","pipCam"];
+const SMALL=new Set(["telemetry","gestureTag","thermalTag","subtitleBar","streamOverlay","panoGuide"]);
 let layout={};try{layout=JSON.parse(localStorage.getItem("cth-overlay-layout")||"{}")}catch(e){}
 function saveLayout(){try{localStorage.setItem("cth-overlay-layout",JSON.stringify(layout))}catch(e){}}
 function stageSize(){const r=$("screen").getBoundingClientRect();return{w:r.width,h:r.height}}
@@ -2517,6 +2575,23 @@ function applySaved(el){
 function persist(el){const r=el.getBoundingClientRect(),sr=$("screen").getBoundingClientRect();
   layout[el.id]={left:Math.round(r.left-sr.left),top:Math.round(r.top-sr.top),
     width:Math.round(r.width),height:Math.round(r.height)};saveLayout()}
+function closePanel(id){
+  const el=$(id);if(!el)return;
+  try{
+    if(id==="satPanel")return setSatellite(false);
+    if(id==="wifiPanel")return setWifi(false);
+    if(id==="motionPanel")return setMotion(false);
+    if(id==="airPanel")return setAir(false);
+    if(id==="facePanel")return setFace(false);
+    if(id==="hackerPanel")return setHacker(false);
+    if(id==="telemetry")return setTelemetry(false);
+    if(id==="pipCam"){if(window.__proStudio)window.__proStudio.setDual(false);return}
+    if(id==="codePanel"){el.style.display="none";const b=$("codeBtn");if(b)b.classList.remove("on");return}
+    if(id==="subtitleBar"){el.style.display="none";const b=$("subtitleBtn");if(b)b.click();return}
+    if(id==="streamOverlay"){el.classList.remove("on");el.style.display="none";const b=$("streamBtn");if(b)b.classList.remove("on");return}
+  }catch(e){}
+  el.classList.remove("on");el.style.display="none";
+}
 function makeDraggable(el){
   if(!el||el.dataset.dragReady)return;el.dataset.dragReady="1";
   el.classList.add("dragPanel");
@@ -2527,6 +2602,24 @@ function makeDraggable(el){
     el.insertBefore(handle,el.firstChild)}
   const grip=document.createElement("div");grip.className="resizeGrip";grip.title="টেনে ছোট/বড় করো";
   el.appendChild(grip);
+  /* v3.2.0: top close X (কাটিং) on every panel/screen */
+  if(el.id==="pipCam"&&!$("pipCloseX")){
+    const x=document.createElement("button");x.id="pipCloseX";x.className="panelCloseX";x.type="button";
+    x.textContent="✕";x.title="Dual বন্ধ করো";x.style.display="none";x.style.zIndex=61;
+    x.addEventListener("click",e=>{e.stopPropagation();closePanel("pipCam")});
+    $("screen").appendChild(x);
+    setInterval(()=>{const r=el.getBoundingClientRect(),sr=$("screen").getBoundingClientRect();
+      const vis=el.style.display!=="none"&&r.width>0;
+      x.style.display=vis?"flex":"none";
+      if(vis){x.style.left=(r.right-sr.left-34)+"px";x.style.top=(r.top-sr.top+4)+"px";x.style.right="auto"}},400);
+  }
+  if(el.id!=="sheet"&&el.id!=="pipCam"&&!el.querySelector(":scope > .panelCloseX")){
+    const x=document.createElement("button");x.className="panelCloseX";x.type="button";
+    x.textContent="✕";x.title="বন্ধ করো";x.setAttribute("aria-label","বন্ধ করো");
+    x.addEventListener("pointerdown",e=>e.stopPropagation());
+    x.addEventListener("click",e=>{e.stopPropagation();closePanel(el.id)});
+    el.appendChild(x);
+  }
   let mode=null,start=null;
   function begin(e,m){
     if(m==="drag"&&e.target.closest("button,input,select,textarea,a,.chip,.ctl"))return;
@@ -2556,9 +2649,13 @@ function makeDraggable(el){
     t.addEventListener("pointerup",end);t.addEventListener("pointercancel",end)});
   applySaved(el);
 }
+["rail","topbar","controls"].forEach(id=>{delete layout[id];
+  const el=$(id);if(el)["left","top","right","bottom","width","height","maxHeight","transform"].forEach(p=>el.style[p]="")});
+saveLayout();
 PANELS.forEach(id=>makeDraggable($(id)));
 addEventListener("resize",()=>PANELS.forEach(id=>{const el=$(id);if(el&&layout[id])applySaved(el)}));
 function resetLayout(){layout={};saveLayout();
+  ["rail","topbar","controls"].forEach(id=>{const el=$(id);if(el)["left","top","right","bottom","width","height","maxHeight","transform","zIndex"].forEach(p=>el.style[p]="")});
   PANELS.forEach(id=>{const el=$(id);if(!el)return;
     ["left","top","right","bottom","width","height","maxHeight","transform","zIndex"].forEach(p=>el.style[p]="")});
   showToast("🧩 Layout reset — সব প্যানেল আগের জায়গায় ফিরেছে")}
@@ -2571,13 +2668,13 @@ window.__cthBack=function(){
   if($("updateModal").classList.contains("on")){$("updateModal").classList.remove("on");return true}
   if(document.body.classList.contains("clean")){document.body.classList.remove("clean");return true}
   for(const [id,fn] of [["satPanel",()=>setSatellite(false)],["vcamPanel",()=>$("vcamPanel").classList.remove("on")],
-      ["wifiPanel",()=>setWifi(false)],["motionPanel",()=>setMotion(false)],["airPanel",()=>setAir(false)],["facePanel",()=>setFace(false)]]){
+      ["wifiPanel",()=>setWifi(false)],["motionPanel",()=>setMotion(false)],["airPanel",()=>setAir(false)],["facePanel",()=>setFace(false)],["hackerPanel",()=>setHacker(false)]]){
     if($(id).classList.contains("on")){fn();return true}}
   if($("sheet").classList.contains("on")){$("dockClose").click();return true}
   return false;
 };
 /* deep-link: ?demo=1 opens demo mode (used for screenshots / preview) */
-const _q=new URLSearchParams(location.search);if(_q.get("demo")==="1"){startDemo();if(_q.get("gesture")==="1")setGesture(true);if(_q.get("face")==="1")setFace(true);if(_q.get("thermal")==="1")setThermal(true);if(_q.get("sat")==="1")setSatellite(true);if(_q.get("telemetry")==="1")setTelemetry(true);if(_q.get("tab")&&window.__openDock)window.__openDock(_q.get("tab"));if(_q.get("wifi")==="1")setWifi(true);if(_q.get("smart")==="1"){setWifi(true);setMotion(true);setAir(true);setFilterByName("nightvision");$("nightBtn").classList.add("on");setMask("hacker");document.body.dataset.theme="hacker"}}else if(_q.get("autostart")==="1")startCamera();
+const _q=new URLSearchParams(location.search);if(_q.get("demo")==="1"){startDemo();if(_q.get("gesture")==="1")setGesture(true);if(_q.get("face")==="1")setFace(true);if(_q.get("thermal")==="1")setThermal(true);if(_q.get("sat")==="1")setSatellite(true);if(_q.get("telemetry")==="1")setTelemetry(true);if(_q.get("tab")&&window.__openDock)window.__openDock(_q.get("tab"));if(_q.get("wifi")==="1")setWifi(true);if(_q.get("hacker")==="1")setHacker(true);if(_q.get("smart")==="1"){setWifi(true);setMotion(true);setAir(true);setFilterByName("nightvision");$("nightBtn").classList.add("on");setMask("hacker");document.body.dataset.theme="hacker"}}else if(_q.get("autostart")==="1")startCamera();
 </script>
 </body>
 </html>
