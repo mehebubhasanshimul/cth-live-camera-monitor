@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="theme-color" content="#05070f">
-<meta name="description" content="CTH Live Camera Monitor v2.1.0 — হাই-রেজ লাইভ ক্যামেরা, আঙুলের ম্যাজিক প্যাটার্ন, ফেস অ্যানালাইসিস, ফিউচারিস্টিক ফিল্টার, কোডিং ওভারলে। MEHEBUB HASAN SHIMUL · CYBER TEAM HELP">
-<title>CTH Live Camera Monitor v2.1.0</title>
+<meta name="description" content="CTH Live Camera Monitor v2.2.0 — হাই-রেজ লাইভ ক্যামেরা, আঙুলের ম্যাজিক প্যাটার্ন, ফেস অ্যানালাইসিস, ফিউচারিস্টিক ফিল্টার, কোডিং ওভারলে। MEHEBUB HASAN SHIMUL · CYBER TEAM HELP">
+<title>CTH Live Camera Monitor v2.2.0</title>
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <style>
@@ -109,7 +109,22 @@ body.clean #controls{transform:translateY(24px)}
 #updateModal .card{text-align:left}
 #updateModal .card h2{margin:0 0 8px;font-size:20px}
 #updateNotes{max-height:34vh;overflow:auto;font-size:12.5px;color:var(--mut);line-height:1.65;white-space:pre-wrap;margin:8px 0 14px}
-body.clean #facePanel,body.clean #gestureTag{opacity:0;pointer-events:none}
+body.clean #facePanel,body.clean #gestureTag,body.clean #wifiPanel,body.clean #motionPanel,body.clean #airPanel{opacity:0;pointer-events:none}
+#wifiPanel{position:absolute;left:14px;top:118px;z-index:4;display:none;background:rgba(4,10,24,.74);border:1px solid var(--line);border-radius:16px;padding:11px 13px;backdrop-filter:blur(10px);font-size:12px;line-height:1.7;max-width:62vw}
+#wifiPanel.on{display:block}#wifiBars{letter-spacing:2px;color:var(--cyan);font-size:16px}
+#motionCanvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:3;display:none}
+#motionPanel{position:absolute;left:14px;top:238px;z-index:4;display:none;background:rgba(4,10,24,.74);border:1px solid #34d399;border-radius:16px;padding:10px 13px;font-size:12px;line-height:1.65;backdrop-filter:blur(10px)}
+#motionPanel.on{display:block}
+#airPanel{position:absolute;left:10px;right:10px;bottom:118px;z-index:6;display:none;background:rgba(4,10,24,.82);border:1px solid #f59e0b;border-radius:18px;padding:10px;backdrop-filter:blur(12px)}
+#airPanel.on{display:block}#airText{min-height:34px;font-size:20px;font-weight:900;letter-spacing:.08em;color:#fde68a;word-break:break-all}
+#airHint{font-size:11px;color:var(--mut);margin:2px 0 8px}.kbRow{display:flex;gap:5px;justify-content:center;margin:5px 0}
+.kbKey{flex:1;max-width:54px;padding:11px 0;border-radius:10px;border:1px solid var(--line);background:rgba(255,255,255,.07);font-weight:900;font-size:14px;position:relative;overflow:hidden}
+.kbKey.hover{border-color:#f59e0b;background:rgba(245,158,11,.35);box-shadow:0 0 16px rgba(245,158,11,.7)}
+.kbKey.wide{flex:2.2;max-width:150px;font-size:12px}
+#scanOverlay{position:absolute;inset:0;pointer-events:none;z-index:2;display:none;background:repeating-linear-gradient(0deg,transparent 0 3px,rgba(0,0,0,.16) 3px 4px)}
+body.nightfx #scanOverlay{display:block;background:repeating-linear-gradient(0deg,transparent 0 3px,rgba(0,40,0,.25) 3px 4px),radial-gradient(circle,transparent 45%,rgba(0,30,0,.55))}
+body.xrayfx #scanOverlay{display:block;background:repeating-linear-gradient(0deg,transparent 0 3px,rgba(125,211,252,.13) 3px 4px),linear-gradient(90deg,transparent 49.8%,rgba(125,211,252,.35) 50%,transparent 50.2%)}
+#filterCount{color:var(--cyan);font-weight:900}
 @media (max-width:560px){#codePanel{bottom:132px;width:64vw;font-size:10.5px}#clock{font-size:21px}.ctl{min-width:50px}#shutter{width:64px;height:64px}}
 @media (prefers-reduced-motion:reduce){#frame,#demo{animation:none}}
 </style>
@@ -119,7 +134,7 @@ body.clean #facePanel,body.clean #gestureTag{opacity:0;pointer-events:none}
  <div id="frame"><div id="screen">
   <div id="demo"></div>
   <video id="cam" autoplay playsinline muted></video>
-  <div id="grid"></div><canvas id="fx"></canvas><div id="vignette"></div><div id="flash"></div>
+  <div id="grid"></div><div id="scanOverlay"></div><canvas id="motionCanvas"></canvas><canvas id="fx"></canvas><div id="vignette"></div><div id="flash"></div>
 
   <div id="topbar">
     <div class="brand">CTH LIVE CAMERA MONITOR<small>MEHEBUB HASAN SHIMUL · CYBER TEAM HELP</small>
@@ -129,6 +144,9 @@ body.clean #facePanel,body.clean #gestureTag{opacity:0;pointer-events:none}
   </div>
 
   <div id="gestureTag">✋ হাত দেখাও</div>
+  <div id="wifiPanel"><b>📶 WiFi Signal</b><br><span id="wifiBars">▂▄▆█</span> <b id="wifiDbm">—</b><div id="wifiInfo">খুঁজছি…</div></div>
+  <div id="motionPanel"><b>🏃 Human Movement</b><div id="motionInfo">মুভমেন্ট খুঁজছি…</div></div>
+  <div id="airPanel"><div id="airText">_</div><div id="airHint">☝️ আঙুল/টাচ দিয়ে অক্ষরে ধরো — পিঞ্চ বা ০.৭ সেকেন্ড ধরলেই টাইপ হবে</div><div id="airSuggest" class="chips"></div><div id="airKeys"></div></div>
   <div id="facePanel"><h4>🧠 AI ফেস অ্যানালাইসিস</h4><div id="faceBody">ফেস খুঁজছি…</div>
     <div class="disc">বয়স/অনুভূতি AI অনুমান মাত্র, ভুল হতে পারে। সুস্থ/অসুস্থ নির্ণয় (মেডিকেল ডায়াগনসিস) এটা করে না — শুধু আলো, মুড আর এনার্জির ইঙ্গিত দেয়। শরীর খারাপ লাগলে ডাক্তার দেখাও। সব হিসাব ফোনেই হয়, ছবি আপলোড হয় না।</div></div>
   <div id="recTime"><i></i><span id="recClock">00:00</span></div>
@@ -146,8 +164,8 @@ body.clean #facePanel,body.clean #gestureTag{opacity:0;pointer-events:none}
       <button class="bigBtn" id="startBtn">📷 ক্যামেরা চালু করো</button>
       <button class="ghostBtn" id="demoBtn">ক্যামেরা ছাড়া ডেমো মোড দেখো</button>
       <div id="errBox" role="alert"></div>
-      <div class="feat"><span>4K-Ready Camera</span><span>✋ Finger Magic</span><span>25+ Filters</span><span>Pro Presets</span><span>🧠 Face AI</span><span>Horror FX</span><span>RGB Frame</span><span>Live Coding</span><span>Photo + Video</span><span>In-App Update</span></div>
-      <p style="margin:14px 0 0;font-size:11px">MEHEBUB HASAN SHIMUL · CYBER TEAM HELP · v2.1.0<br>ক্যামেরা শুধু তোমার ফোনেই চলে — কোথাও আপলোড হয় না।</p>
+      <div class="feat"><span>4K-Ready Camera</span><span>✋ Finger Magic</span><span>44 Filters</span><span>Pro Presets</span><span>🧠 Face AI</span><span>🌙 Night Vision</span><span>🩻 X-Ray Sim</span><span>📶 WiFi</span><span>🏃 Motion</span><span>⌨️ Air Typing</span><span>📴 Offline</span><span>RGB Frame</span><span>Live Coding</span><span>Photo + Video</span><span>In-App Update</span></div>
+      <p style="margin:14px 0 0;font-size:11px">MEHEBUB HASAN SHIMUL · CYBER TEAM HELP · v2.2.0<br>ক্যামেরা শুধু তোমার ফোনেই চলে — কোথাও আপলোড হয় না।</p>
     </div>
   </div>
 
@@ -161,33 +179,61 @@ body.clean #facePanel,body.clean #gestureTag{opacity:0;pointer-events:none}
     <h3 style="margin-top:14px">🎨 ফিল্টার</h3>
     <div class="chips" id="filterChips">
       <button class="chip on" data-f="none">Normal</button>
-      <button class="chip" data-f="neon">Neon Cyber</button>
-      <button class="chip" data-f="warm">Warm</button>
-      <button class="chip" data-f="mono">Mono</button>
-      <button class="chip" data-f="cool">Cool Blue</button>
-      <button class="chip" data-f="vivid">Vivid</button>
-      <button class="chip" data-f="hologram">Hologram</button>
-      <button class="chip" data-f="matrix">Matrix</button>
-      <button class="chip" data-f="inferno">Inferno 🔥</button>
-      <button class="chip" data-f="void">Void Horror 👹</button>
       <button class="chip" data-f="mystic">Mystic Portal 🌀</button>
-      <button class="chip" data-f="aurora">Aurora 🌌</button>
-      <button class="chip" data-f="sunset">Sunset 🌇</button>
-      <button class="chip" data-f="ocean">Ocean 🌊</button>
       <button class="chip" data-f="cyberpunk">Cyberpunk ⚡</button>
-      <button class="chip" data-f="golden">Golden Hour ✨</button>
-      <button class="chip" data-f="arctic">Arctic ❄️</button>
-      <button class="chip" data-f="vintage">Vintage Film 🎞️</button>
-      <button class="chip" data-f="noir">Film Noir 🖤</button>
-      <button class="chip" data-f="sakura">Sakura 🌸</button>
-      <button class="chip" data-f="toxic">Toxic ☣️</button>
-      <button class="chip" data-f="royal">Royal Purple 👑</button>
-      <button class="chip" data-f="ultraviolet">Ultraviolet 🔮</button>
-      <button class="chip" data-f="ember">Ember 🔥</button>
-      <button class="chip" data-f="glacier">Glacier 🧊</button>
-      <button class="chip" data-f="neonpink">Neon Pink 💗</button>
-      <button class="chip" data-f="desert">Desert 🏜️</button>
+      <button class="chip" data-f="nightvision">🌙 Night Vision</button>
+      <button class="chip" data-f="xray">🩻 X-Ray (Simulated)</button>
+      <button class="chip" data-f="xml13">13 · Expert Mistry</button>
+      <button class="chip" data-f="ultra64">64 Ultra Colour</button>
+      <button class="chip" data-f="aqua">Aqua Blue Sky</button>
+      <button class="chip" data-f="autoenhance">Auto Enhance iPhone</button>
+      <button class="chip" data-f="bluesky">Blue Sky</button>
+      <button class="chip" data-f="colorfull">Colorfull</button>
+      <button class="chip" data-f="dslrsunfix">DSLR Sunfix</button>
+      <button class="chip" data-f="dslrpremium">DSLR Premium</button>
+      <button class="chip" data-f="greenhouse">Greenhouse</button>
+      <button class="chip" data-f="iphone14promax">iPhone 14 Pro Max</button>
+      <button class="chip" data-f="iphone16video">iPhone 16 Video+Photo</button>
+      <button class="chip" data-f="lmc4in1">LMC Universal 4in1</button>
+      <button class="chip" data-f="macroboss">Macro Boss</button>
+      <button class="chip" data-f="macrocolors">Macro Colors</button>
+      <button class="chip" data-f="magicnight">Magic Night</button>
+      <button class="chip" data-f="night2day">Night 2 Day</button>
+      <button class="chip" data-f="portraitwarm">Portrait Warm</button>
+      <button class="chip" data-f="portraitgold">Portrait Gold</button>
+      <button class="chip" data-f="presetcolor">Preset Color</button>
+      <button class="chip" data-f="sky2">Sky 2</button>
+      <button class="chip" data-f="skyedit">Sky Edit</button>
+      <button class="chip" data-f="starnight">Star Night</button>
+      <button class="chip" data-f="superiphone">Super iPhone Photo</button>
+      <button class="chip" data-f="royalbengal">Royal Bengal</button>
+      <button class="chip" data-f="iphone14ultra">iPhone 14 Ultra</button>
+      <button class="chip" data-f="iphone15">iPhone 15 Pro Max</button>
+      <button class="chip" data-f="iphone16pro">iPhone 16 Pro</button>
+      <button class="chip" data-f="colorboost">iPhone Color Boost</button>
+      <button class="chip" data-f="facesmooth">Face Smooth</button>
+      <button class="chip" data-f="humanshort">Human Short</button>
+      <button class="chip" data-f="magiccolor">Magic Color</button>
+      <button class="chip" data-f="magicpixel">Magic Pixel</button>
+      <button class="chip" data-f="nightpixel">Night Pixel HD</button>
+      <button class="chip" data-f="iphoneportrait">iPhone Portrait</button>
+      <button class="chip" data-f="iphonestyle">iPhone Style</button>
+      <button class="chip" data-f="superpixel">Super Pixel</button>
+      <button class="chip" data-f="iphonevivid">iPhone Vivid</button>
+      <button class="chip" data-f="iphoneking">iPhone Camera King</button>
+      <button class="chip" data-f="supartone">Super iPhone Tone</button>
     </div>
+    <p style="font-size:11px;color:var(--mut);line-height:1.6;margin:8px 0 0"><span id="filterCount">মোট 44 ফিল্টার</span> — আপলোড করা 44 XML ফাইলের সব ইউনিক প্রিসেট (ডুপ্লিকেট/variant একত্র করা) থেকে রঙের ধরন অনুমান করে তৈরি; GCam XML সরাসরি ব্রাউজারে চলে না, তাই এগুলো কাছাকাছি CSS লুক। X-Ray শুধু সিমুলেশন, আসল X-ray নয়।</p>
+    <h3 style="margin-top:14px">🧠 Smart Modes</h3>
+    <div class="chips" id="smartChips">
+      <button class="chip" data-smart="night">🌙 Night Vision</button>
+      <button class="chip" data-smart="wifi">📶 WiFi Signal</button>
+      <button class="chip" data-smart="motion">🏃 Human Movement</button>
+      <button class="chip" data-smart="air">⌨️ Air Typing</button>
+      <button class="chip" data-smart="xray">🩻 X-Ray Sim</button>
+      <button class="chip" data-smart="offline">📴 Offline Cache</button>
+    </div>
+    <p id="offlineInfo" style="font-size:11px;color:var(--mut);line-height:1.6;margin:8px 0 0">Offline: অ্যাপ শেল ক্যাশ হবে; হাত/ফেস মডেল প্রথমবার ইন্টারনেটে লোড হলে ক্যাশ থেকে চলার চেষ্টা করবে।</p>
     <h3 style="margin-top:14px">🖼️ ফ্রেম রঙ</h3>
     <div class="chips" id="frameChips">
       <button class="chip on" data-frame="rainbow">Rainbow RGB</button>
@@ -227,8 +273,8 @@ body.clean #facePanel,body.clean #gestureTag{opacity:0;pointer-events:none}
     </div>
     <p style="font-size:11px;color:var(--mut);line-height:1.6;margin:8px 0 0">Eco = কম পার্টিকল/ট্রেইল, ধীর হাত-ট্র্যাকিং। Ultra = বেশি পার্টিকল, লম্বা আঙুল-ট্রেইল, দ্রুত ট্র্যাকিং (শক্তিশালী ফোনে ভালো)।</p>
     <h3 style="margin-top:14px">⚙️ আপডেট</h3>
-    <div class="chips"><button class="chip" id="updateCheckBtn">🔄 আপডেট চেক করো (v2.1.0)</button></div>
-    <p style="font-size:11px;color:var(--mut);line-height:1.6;margin:8px 0 0">নতুন ভার্সন এলে অ্যাপের ভিতরেই পপআপ আসবে — Download চাপলেই আপডেট, আনইনস্টল লাগবে না (v2.1.0 থেকে)।</p>
+    <div class="chips"><button class="chip" id="updateCheckBtn">🔄 আপডেট চেক করো (v2.2.0)</button></div>
+    <p style="font-size:11px;color:var(--mut);line-height:1.6;margin:8px 0 0">নতুন ভার্সন এলে অ্যাপের ভিতরেই পপআপ আসবে — Download চাপলেই আপডেট, আনইনস্টল লাগবে না (v2.2.0 থেকে)।</p>
   </div>
 
   <div id="controls">
@@ -242,6 +288,10 @@ body.clean #facePanel,body.clean #gestureTag{opacity:0;pointer-events:none}
       <button class="ctl" id="modeBtn" title="ফটো / ভিডিও মোড"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="7" width="13" height="11" rx="2"/><path d="m16 11 5-3v9l-5-3"/></svg><span id="modeLbl">ফটো মোড</span></button>
       <button class="ctl" id="recBtn" title="রেকর্ড"><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="12" r="7"/></svg><span id="recLbl">রেকর্ড</span></button>
       <button class="ctl on" id="codeBtn" title="কোডিং ওভারলে"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m8 6-5 6 5 6M16 6l5 6-5 6"/></svg>কোড</button>
+      <button class="ctl" id="nightBtn" title="Night Vision">🌙<span>নাইট</span></button>
+      <button class="ctl" id="wifiBtn" title="WiFi Signal">📶<span>WiFi</span></button>
+      <button class="ctl" id="motionBtn" title="Human Movement">🏃<span>মুভমেন্ট</span></button>
+      <button class="ctl" id="airBtn" title="Air Typing">⌨️<span>এয়ার টাইপ</span></button>
       <button class="ctl" id="setBtn" title="সেটিংস"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2.4"/><circle cx="10" cy="17" r="2.4"/></svg>সেটিংস</button>
       <button class="ctl" id="fsBtn" title="ফুলস্ক্রিন"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>ফুলস্ক্রিন</button>
       <button class="ctl" id="cleanBtn" title="ক্লিন মনিটর মোড"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="5" width="18" height="13" rx="2"/><path d="M9 21h6"/></svg>ক্লিন</button>
@@ -263,7 +313,7 @@ body.clean #facePanel,body.clean #gestureTag{opacity:0;pointer-events:none}
 const $=id=>document.getElementById(id);
 const cam=$("cam"),demo=$("demo"),startCard=$("startCard"),errBox=$("errBox"),toast=$("toast");
 let stream=null,facing="user",mirror=true,demoMode=false,recorder=null,chunks=[],recStart=0,recTimer=null;
-const APP_VERSION="2.1.0";
+const APP_VERSION="2.2.0";
 let filterName="none",resChoice=1080,fxMode="portal",captureMode="photo",perfMode="balanced",frameName="rainbow";
 const PERF={eco:{handsMs:190,particles:0.4,trail:9},balanced:{handsMs:110,particles:1,trail:18},ultra:{handsMs:65,particles:1.9,trail:30}};
 let gestureOn=false,faceOn=false;
@@ -271,15 +321,7 @@ try{const _sv=JSON.parse(localStorage.getItem("cth-monitor-v2")||"{}");
   if(_sv.res)resChoice=_sv.res; if(_sv.fx)fxMode=_sv.fx; if(_sv.filter)filterName=_sv.filter;
   if(_sv.mode)captureMode=_sv.mode; if(_sv.perf&&PERF[_sv.perf])perfMode=_sv.perf; if(_sv.frame)frameName=_sv.frame;}catch(e){}
 function saveSettings(){try{localStorage.setItem("cth-monitor-v2",JSON.stringify({res:resChoice,fx:fxMode,filter:filterName,mode:captureMode,perf:perfMode,frame:frameName}))}catch(e){}}
-const FILTERS={none:"",neon:"hue-rotate(-12deg) saturate(1.5)",warm:"sepia(.45) saturate(1.25)",mono:"grayscale(1) contrast(1.12)",cool:"hue-rotate(18deg) saturate(1.15)",vivid:"saturate(1.7) contrast(1.12)",hologram:"hue-rotate(160deg) saturate(1.6) brightness(1.12) contrast(1.15)",matrix:"hue-rotate(70deg) saturate(1.9) contrast(1.25) brightness(.95)",inferno:"sepia(.7) hue-rotate(-28deg) saturate(2.1) contrast(1.3)",void:"grayscale(.75) contrast(1.55) brightness(.72)",mystic:"hue-rotate(38deg) saturate(1.85) contrast(1.22) brightness(1.05)",
-aurora:"hue-rotate(95deg) saturate(1.8) contrast(1.18) brightness(1.08)",sunset:"sepia(.55) hue-rotate(-18deg) saturate(1.9) contrast(1.12)",
-ocean:"hue-rotate(28deg) saturate(1.55) contrast(1.15) brightness(1.02)",cyberpunk:"hue-rotate(-32deg) saturate(2.2) contrast(1.32)",
-golden:"sepia(.38) saturate(1.55) brightness(1.12) contrast(1.06)",arctic:"hue-rotate(14deg) saturate(.75) brightness(1.18) contrast(1.05)",
-vintage:"sepia(.62) saturate(.85) contrast(.94) brightness(1.04)",noir:"grayscale(1) contrast(1.5) brightness(.92)",
-sakura:"sepia(.28) hue-rotate(-24deg) saturate(1.7) brightness(1.14)",toxic:"hue-rotate(58deg) saturate(2.3) contrast(1.3)",
-royal:"hue-rotate(42deg) saturate(1.75) contrast(1.2) brightness(.98)",ultraviolet:"hue-rotate(66deg) saturate(2) contrast(1.28) brightness(1.06)",
-ember:"sepia(.78) hue-rotate(-34deg) saturate(2.2) contrast(1.34) brightness(.94)",glacier:"hue-rotate(8deg) saturate(1.05) brightness(1.22) contrast(1.12)",
-neonpink:"hue-rotate(-46deg) saturate(2.25) contrast(1.24) brightness(1.08)",desert:"sepia(.68) saturate(1.25) contrast(1.08) brightness(1.1)"};
+const FILTERS={none:"",mystic:"hue-rotate(38deg) saturate(1.85) contrast(1.22) brightness(1.05)",cyberpunk:"hue-rotate(-32deg) saturate(2.2) contrast(1.32)",nightvision:"grayscale(1) sepia(1) hue-rotate(55deg) saturate(4.5) brightness(1.55) contrast(1.35)",xray:"grayscale(1) invert(.92) contrast(1.65) brightness(1.08) sepia(.35) hue-rotate(165deg) saturate(1.4)",xml13:"saturate(1.45) contrast(1.18) brightness(1.06)",ultra64:"saturate(2.05) contrast(1.28) brightness(1.08)",aqua:"hue-rotate(18deg) saturate(1.85) contrast(1.16) brightness(1.14)",autoenhance:"saturate(1.38) contrast(1.2) brightness(1.1)",bluesky:"hue-rotate(12deg) saturate(1.7) brightness(1.16) contrast(1.08)",colorfull:"saturate(2.15) contrast(1.2) brightness(1.06)",dslrsunfix:"sepia(.22) saturate(1.35) contrast(1.22) brightness(1.02)",dslrpremium:"saturate(1.28) contrast(1.3) brightness(1.04)",greenhouse:"hue-rotate(32deg) saturate(1.75) contrast(1.14) brightness(1.08)",iphone14promax:"saturate(1.32) contrast(1.18) brightness(1.08)",iphone16video:"saturate(1.42) contrast(1.22) brightness(1.1)",lmc4in1:"saturate(1.55) contrast(1.24) brightness(1.07)",macroboss:"saturate(1.8) contrast(1.38) brightness(1.03)",macrocolors:"saturate(2) contrast(1.3) brightness(1.08)",magicnight:"hue-rotate(28deg) saturate(1.65) contrast(1.32) brightness(.98)",night2day:"brightness(1.42) saturate(1.35) contrast(1.12)",portraitwarm:"sepia(.34) saturate(1.42) contrast(1.08) brightness(1.12)",portraitgold:"sepia(.46) saturate(1.6) contrast(1.14) brightness(1.12)",presetcolor:"saturate(1.6) contrast(1.16) brightness(1.08)",sky2:"hue-rotate(16deg) saturate(1.8) brightness(1.18) contrast(1.1)",skyedit:"hue-rotate(10deg) saturate(1.95) brightness(1.14) contrast(1.16)",starnight:"hue-rotate(42deg) saturate(1.55) contrast(1.36) brightness(.96)",superiphone:"saturate(1.48) contrast(1.24) brightness(1.12)",royalbengal:"sepia(.3) saturate(1.85) contrast(1.28) brightness(1.05)",iphone14ultra:"saturate(1.52) contrast(1.26) brightness(1.1)",iphone15:"saturate(1.36) contrast(1.2) brightness(1.1)",iphone16pro:"saturate(1.44) contrast(1.24) brightness(1.11)",colorboost:"saturate(2.05) contrast(1.26) brightness(1.09)",facesmooth:"brightness(1.16) contrast(.96) saturate(1.22) sepia(.12)",humanshort:"sepia(.16) saturate(1.4) contrast(1.14) brightness(1.12)",magiccolor:"hue-rotate(-18deg) saturate(2.1) contrast(1.24) brightness(1.08)",magicpixel:"saturate(1.75) contrast(1.34) brightness(1.06)",nightpixel:"brightness(1.34) saturate(1.45) contrast(1.2) hue-rotate(8deg)",iphoneportrait:"sepia(.18) saturate(1.3) contrast(1.06) brightness(1.14)",iphonestyle:"saturate(1.5) contrast(1.18) brightness(1.1)",superpixel:"saturate(1.62) contrast(1.36) brightness(1.07)",iphonevivid:"saturate(1.95) contrast(1.28) brightness(1.12)",iphoneking:"saturate(1.58) contrast(1.26) brightness(1.1)",supartone:"sepia(.24) saturate(1.45) contrast(1.12) brightness(1.13)"};
 const FRAMES={rainbow:"conic-gradient(from var(--a,0deg),#22d3ee,#818cf8,#e879f9,#fb7185,#fbbf24,#34d399,#22d3ee)",cyan:"conic-gradient(from var(--a,0deg),#164e63,#22d3ee,#a5f3fc,#22d3ee,#164e63)",magenta:"conic-gradient(from var(--a,0deg),#500724,#e879f9,#fbcfe8,#e879f9,#500724)",gold:"conic-gradient(from var(--a,0deg),#713f12,#fbbf24,#fef3c7,#f59e0b,#713f12)",green:"conic-gradient(from var(--a,0deg),#052e16,#22c55e,#bbf7d0,#22c55e,#052e16)"};
 let toastT=null;
 function showToast(m){toast.textContent=m;toast.classList.add("on");clearTimeout(toastT);toastT=setTimeout(()=>toast.classList.remove("on"),2600)}
@@ -327,7 +369,7 @@ typeCode();setInterval(typeCode,1400);
 for(let i=0;i<7;i++){const o=document.createElement("div");o.className="orb";const s=60+Math.random()*150;o.style.cssText=`width:${s}px;height:${s}px;left:${Math.random()*85}%;top:${Math.random()*80}%;background:radial-gradient(circle,${["#22d3ee","#e879f9","#34d399","#fbbf24"][i%4]}66,transparent 70%)`;demo.appendChild(o)}
 function applyLook(){
   const b=$("bright").value,c=$("contrast").value,s=$("sat").value,z=$("zoom").value/100;
-  const f=`brightness(${b}%) contrast(${c}%) saturate(${s}%) ${FILTERS[filterName]}`.trim();
+  if(!(filterName in FILTERS))filterName="none";document.body.classList.toggle("nightfx",filterName==="nightvision");document.body.classList.toggle("xrayfx",filterName==="xray");const f=`brightness(${b}%) contrast(${c}%) saturate(${s}%) ${FILTERS[filterName]}`.trim();
   cam.style.filter=f;demo.style.filter=f;
   const sx=(mirror?-1:1)*z;
   cam.style.transform=`scale(${sx},${z})`;
@@ -490,7 +532,7 @@ document.addEventListener("visibilitychange",()=>{if(document.hidden&&recorder&&
 window.addEventListener("beforeunload",stopStream);
 applyLook();
 
-/* ================= v2.1.0 engine: gesture power, face AI, update ================= */
+/* ================= v2.2.0 engine: gesture power, face AI, update ================= */
 const fx=$("fx"),fctx=fx.getContext("2d");
 let handsFound=[],touchPortal=null,sparks=[],fxT=0;
 function sizeFx(){const r=$("screen").getBoundingClientRect();fx.width=Math.max(2,Math.round(r.width));fx.height=Math.max(2,Math.round(r.height))}
@@ -561,7 +603,7 @@ function classifyGesture(lm){
   if(idx&&mid&&!ring&&!pinky)return"peace";
   return"hand";
 }
-/* ---- v2.1.0 finger magic patterns (MediaPipe landmarks) ---- */
+/* ---- v2.2.0 finger magic patterns (MediaPipe landmarks) ---- */
 const HAND_LINKS=[[0,1],[1,2],[2,3],[3,4],[0,5],[5,6],[6,7],[7,8],[5,9],[9,10],[10,11],[11,12],[9,13],[13,14],[14,15],[15,16],[13,17],[17,18],[18,19],[19,20],[0,17]];
 const FINGERTIPS=[4,8,12,16,20];
 let fingerTrails=[[],[]];
@@ -776,6 +818,15 @@ function frameBrightness(){
     for(let i=0;i<d.length;i+=4)sum+=0.299*d[i]+0.587*d[i+1]+0.114*d[i+2];
     return Math.round(sum/(d.length/4)/255*100)}catch(e){return null}
 }
+function skinToneEstimate(det){
+  try{const b=det.detection.box,cv=document.createElement("canvas");cv.width=24;cv.height=24;const c=cv.getContext("2d");
+  c.drawImage(cam,b.x+b.width*.3,b.y+b.height*.35,b.width*.4,b.height*.4,0,0,24,24);
+  const d=c.getImageData(0,0,24,24).data;let r=0,g=0,bl=0,n=0;
+  for(let i=0;i<d.length;i+=4){if(d[i]>45&&d[i]>d[i+1]&&d[i+1]>=d[i+2]){r+=d[i];g+=d[i+1];bl+=d[i+2];n++}}
+  if(n<20)return null;r/=n;g/=n;bl/=n;const lum=.299*r+.587*g+.114*bl;
+  const tone=lum>175?"উজ্জ্বল":lum>135?"মাঝারি-উজ্জ্বল":lum>95?"মাঝারি":"গভীর";
+  const warm=r-bl>55?"উষ্ণ আভা":r-bl>30?"স্বাভাবিক আভা":"ঠান্ডা আভা";
+  return{tone,warm,redness:Math.round(Math.max(0,Math.min(100,(r-g)*1.4)))}}catch(e){return null}}
 async function faceTick(){
   if(!faceOn||faceBusy)return;
   const body=$("faceBody");
@@ -793,13 +844,16 @@ async function faceTick(){
     const happy=det.expressions.happy||0,neutral=det.expressions.neutral||0;
     const tired=Math.max(det.expressions.sad||0,det.expressions.angry||0);
     const energy=Math.max(5,Math.min(98,Math.round(45+happy*45+neutral*18-tired*35+(bright? (bright-45)*0.25:0))));
+    const skin=skinToneEstimate(det);const emo2=Object.entries(det.expressions).sort((a,b)=>b[1]-a[1])[1];
     const moodNote=happy>0.45?"মুড ভালো আছে, এনার্জি ঠিকঠাক 💪":
       tired>0.4?"একটু ক্লান্ত/চাপে মনে হচ্ছে — পানি খাও, ৫ মিনিট বিশ্রাম নাও 💧":
       "মুড শান্ত আছে 🙂";
     body.innerHTML=
       "বয়স (অনুমান): <span class='big'>~"+Math.round(ageSmooth)+"</span> বছর<br>"+
       "অনুভূতি: <b>"+(EMO_BN[emo[0]]||emo[0])+"</b> ("+Math.round(emo[1]*100)+"%)<br>"+
-      "এনার্জি ইঙ্গিত: <b>"+energy+"%</b> · আলো: <b>"+(bright===null?"—":bright+"%")+"</b><br>"+moodNote;
+      "দ্বিতীয় মুড: <b>"+(emo2?(EMO_BN[emo2[0]]||emo2[0])+" "+Math.round(emo2[1]*100)+"%":"—")+"</b><br>"+
+      (skin?"স্কিন টোন (আলো অনুযায়ী অনুমান): <b>"+skin.tone+" · "+skin.warm+"</b> · লালচে ভাব "+skin.redness+"%<br>":"")+
+      "এনার্জি/ওয়েলনেস ইঙ্গিত: <b>"+energy+"%</b> · আলো: <b>"+(bright===null?"—":bright+"%")+"</b><br>"+moodNote;
   }catch(e){body.innerHTML="ফেস AI সাময়িক সমস্যা — আবার চেষ্টা হচ্ছে…"}
   finally{faceBusy=false}
 }
@@ -859,11 +913,11 @@ $("perfChips").addEventListener("click",e=>{
 });
 const PRESETS={
   master:{filter:"mystic",frame:"gold",fx:"portal",bright:105,contrast:112,sat:125},
-  horror:{filter:"void",frame:"magenta",fx:"horror",bright:88,contrast:132,sat:80},
+  horror:{filter:"magicnight",frame:"magenta",fx:"horror",bright:88,contrast:132,sat:80},
   streamer:{filter:"cyberpunk",frame:"cyan",fx:"cyber",bright:108,contrast:118,sat:140},
-  hero:{filter:"golden",frame:"gold",fx:"portal",bright:112,contrast:110,sat:130},
-  hacker:{filter:"matrix",frame:"green",fx:"cyber",bright:100,contrast:124,sat:135},
-  sakura:{filter:"sakura",frame:"magenta",fx:"portal",bright:114,contrast:104,sat:128}};
+  hero:{filter:"portraitgold",frame:"gold",fx:"portal",bright:112,contrast:110,sat:130},
+  hacker:{filter:"nightvision",frame:"green",fx:"cyber",bright:100,contrast:124,sat:135},
+  sakura:{filter:"portraitwarm",frame:"magenta",fx:"portal",bright:114,contrast:104,sat:128}};
 $("presetChips").addEventListener("click",e=>{
   const btn=e.target.closest("[data-preset]");if(!btn)return;
   const pr=PRESETS[btn.dataset.preset];if(!pr)return;
@@ -908,8 +962,146 @@ $("updateNowBtn").addEventListener("click",()=>{
 });
 setTimeout(()=>checkUpdate(false),3500);
 
+
+/* ================= v2.2.0 smart modes ================= */
+let wifiOn=false,motionOn=false,airOn=false,wifiTimer=null,motionTimer=null,prevMotion=null;
+function setFilterByName(name){filterName=name;markChips("filterChips","f",name);applyLook();saveSettings();refreshCode()}
+function wifiBars(dbm){if(dbm==null)return"▂▄▆█";const n=dbm>-50?4:dbm>-60?3:dbm>-70?2:1;return"▂▄▆█".slice(0,n*1)+"░".repeat(0)+" "+"●".repeat(n)+"○".repeat(4-n)}
+function updateWifi(){
+  let info=null;
+  try{if(window.AndroidBridge&&AndroidBridge.wifiInfo)info=JSON.parse(AndroidBridge.wifiInfo())}catch(e){}
+  if(info&&info.connected){
+    $("wifiDbm").textContent=(info.rssi!=null?info.rssi+" dBm":"সংযুক্ত");
+    $("wifiBars").textContent=wifiBars(info.rssi);
+    $("wifiInfo").innerHTML="নেটওয়ার্ক: <b>"+(info.ssid||"WiFi")+"</b><br>স্পিড: "+(info.linkSpeedMbps||"—")+" Mbps · "+(info.frequencyMhz? (info.frequencyMhz>4000?"5 GHz":"2.4 GHz"):"")+(info.ip?"<br>IP: "+info.ip:"");
+  }else{
+    const c=navigator.connection||{};
+    $("wifiDbm").textContent=navigator.onLine?"অনলাইন":"অফলাইন";
+    $("wifiBars").textContent=navigator.onLine?"●●●○":"○○○○";
+    $("wifiInfo").innerHTML="টাইপ: <b>"+(c.effectiveType||"—")+"</b>"+(c.downlink?" · আনুমানিক "+c.downlink+" Mbps":"")+"<br>আসল WiFi dBm অ্যাপ (APK) মোডে দেখাবে।";
+  }
+}
+function setWifi(on){wifiOn=on;$("wifiPanel").classList.toggle("on",on);$("wifiBtn").classList.toggle("on",on);
+  document.querySelector('[data-smart="wifi"]').classList.toggle("on",on);
+  clearInterval(wifiTimer);if(on){updateWifi();wifiTimer=setInterval(updateWifi,2500);showToast("WiFi সিগনাল মনিটর চালু 📶")}}
+$("wifiBtn").addEventListener("click",()=>setWifi(!wifiOn));
+function motionTick(){
+  const cv=$("motionCanvas"),ctx=cv.getContext("2d");
+  const r=$("screen").getBoundingClientRect();cv.width=Math.round(r.width);cv.height=Math.round(r.height);
+  ctx.clearRect(0,0,cv.width,cv.height);
+  if(demoMode){const t=Date.now()/700,x=cv.width*(.5+.28*Math.sin(t)),y=cv.height*.42;
+    ctx.strokeStyle="#34d399";ctx.lineWidth=3;ctx.shadowColor="#34d399";ctx.shadowBlur=16;
+    ctx.strokeRect(x-55,y-95,110,190);ctx.fillStyle="#34d399";ctx.font="800 13px system-ui";ctx.textAlign="center";
+    ctx.fillText("HUMAN MOVEMENT · DEMO",x,y-108);
+    $("motionInfo").innerHTML="ডেমো মুভমেন্ট ট্র্যাক হচ্ছে<br>গতি: <b>"+Math.round(45+35*Math.abs(Math.cos(t)))+"%</b>";return}
+  if(!stream||cam.readyState<2){$("motionInfo").textContent="ক্যামেরা চালু করলেই মুভমেন্ট দেখবে।";return}
+  const W=64,H=36,tmp=document.createElement("canvas");tmp.width=W;tmp.height=H;
+  const tc=tmp.getContext("2d");tc.drawImage(cam,0,0,W,H);
+  let data;try{data=tc.getImageData(0,0,W,H).data}catch(e){return}
+  const gray=new Float32Array(W*H);
+  for(let i=0;i<W*H;i++)gray[i]=.299*data[i*4]+.587*data[i*4+1]+.114*data[i*4+2];
+  if(prevMotion){
+    let changed=0,minx=W,miny=H,maxx=0,maxy=0,sumx=0,sumy=0;
+    for(let y=0;y<H;y++)for(let x=0;x<W;x++){const i=y*W+x;
+      if(Math.abs(gray[i]-prevMotion[i])>22){changed++;sumx+=x;sumy+=y;
+        if(x<minx)minx=x;if(x>maxx)maxx=x;if(y<miny)miny=y;if(y>maxy)maxy=y}}
+    const pct=Math.round(changed/(W*H)*100);
+    if(changed>18){
+      let bx=minx/W*cv.width,bw=(maxx-minx+1)/W*cv.width;
+      if(mirror)bx=cv.width-bx-bw;
+      const by=miny/H*cv.height,bh=(maxy-miny+1)/H*cv.height;
+      ctx.strokeStyle="#34d399";ctx.lineWidth=3;ctx.shadowColor="#34d399";ctx.shadowBlur=16;
+      ctx.strokeRect(bx,by,bw,bh);
+      ctx.fillStyle="#34d399";ctx.font="800 13px system-ui";ctx.textAlign="left";
+      ctx.fillText("MOVEMENT "+pct+"%",bx+4,Math.max(16,by-8));
+      $("motionInfo").innerHTML="মুভমেন্ট ধরা পড়েছে ✅<br>পরিমাণ: <b>"+pct+"%</b> · এলাকা: "+Math.round(bw)+"×"+Math.round(bh)+"px";
+    }else $("motionInfo").innerHTML="শান্ত — বড় মুভমেন্ট নেই<br>পরিমাণ: <b>"+pct+"%</b>";
+  }
+  prevMotion=gray;
+}
+function setMotion(on){motionOn=on;$("motionPanel").classList.toggle("on",on);
+  $("motionCanvas").style.display=on?"block":"none";$("motionBtn").classList.toggle("on",on);
+  document.querySelector('[data-smart="motion"]').classList.toggle("on",on);
+  clearInterval(motionTimer);prevMotion=null;
+  if(on){motionTick();motionTimer=setInterval(motionTick,perfMode==="eco"?420:220);showToast("Human Movement চালু 🏃")}}
+$("motionBtn").addEventListener("click",()=>setMotion(!motionOn));
+$("nightBtn").addEventListener("click",()=>{
+  const on=filterName!=="nightvision";setFilterByName(on?"nightvision":"none");
+  $("nightBtn").classList.toggle("on",on);document.querySelector('[data-smart="night"]').classList.toggle("on",on);
+  showToast(on?"🌙 Night Vision চালু — কম আলোতে উজ্জ্বল সবুজ ভিউ":"Night Vision বন্ধ")});
+/* Air typing: fingertip / touch dwell + pinch select, word suggestions */
+let airText="",airHover=null,airHoverSince=0,airLastPick=0;
+const AIR_WORDS=["HELLO","CAMERA","CYBER","TEAM","HELP","MEHEBUB","SHIMUL","BANGLADESH","MAGIC","POWER","LIVE","VIDEO","PHOTO","FILTER","NIGHT","VISION","THANK","YOU","GOOD","MORNING"];
+function renderAir(){
+  $("airText").textContent=(airText||"")+"_";
+  const last=(airText.split(" ").pop()||"").toUpperCase();
+  const sug=last?AIR_WORDS.filter(w=>w.startsWith(last)&&w!==last).slice(0,4):[];
+  $("airSuggest").innerHTML=sug.map(w=>'<button class="chip" data-word="'+w+'">'+w+'</button>').join("");
+}
+function airPick(key){
+  const now=Date.now();if(now-airLastPick<350)return;airLastPick=now;
+  if(key==="⌫")airText=airText.slice(0,-1);
+  else if(key==="SPACE")airText+=" ";
+  else if(key==="CLEAR")airText="";
+  else if(key==="COPY"){try{navigator.clipboard.writeText(airText)}catch(e){}showToast("কপি হয়েছে: "+airText)}
+  else airText+=key;
+  renderAir();spawnSparks(innerWidth/2,innerHeight*.62,"#f59e0b",12,1);
+}
+(function buildKeyboard(){
+  const rows=[["Q","W","E","R","T","Y","U","I","O","P"],["A","S","D","F","G","H","J","K","L"],["Z","X","C","V","B","N","M","⌫"],["CLEAR","SPACE","COPY"]];
+  $("airKeys").innerHTML=rows.map(row=>'<div class="kbRow">'+row.map(k=>
+    '<button class="kbKey'+(k.length>1?" wide":"")+'" data-key="'+k+'">'+k+'</button>').join("")+"</div>").join("");
+  $("airKeys").addEventListener("click",e=>{const b=e.target.closest("[data-key]");if(b)airPick(b.dataset.key)});
+  $("airSuggest").addEventListener("click",e=>{const b=e.target.closest("[data-word]");if(!b)return;
+    const parts=airText.split(" ");parts[parts.length-1]=b.dataset.word;airText=parts.join(" ")+" ";renderAir()});
+  renderAir();
+})();
+function airPointTick(){
+  if(!airOn)return;
+  let pt=null,pinch=false;
+  if(handsFound.length){const lm=handsFound[0].landmarks;let x=lm[8].x*innerWidth;if(mirror)x=innerWidth-x;
+    pt={x,y:lm[8].y*innerHeight};pinch=handsFound[0].gesture==="pinch"}
+  else if(demoMode){const t=Date.now()/900;pt={x:innerWidth*(.5+.34*Math.sin(t)),y:innerHeight*(.78+.07*Math.cos(t*1.7))}}
+  document.querySelectorAll(".kbKey").forEach(k=>k.classList.remove("hover"));
+  if(pt){const el=document.elementFromPoint(pt.x,pt.y);
+    const keyEl=el&&el.closest?el.closest("[data-key]"):null;
+    if(keyEl){keyEl.classList.add("hover");const key=keyEl.dataset.key;
+      if(key!==airHover){airHover=key;airHoverSince=Date.now()}
+      else if(pinch||Date.now()-airHoverSince>750){airPick(key);airHover=null;airHoverSince=Date.now()+99999}
+    }else airHover=null}
+  requestAnimationFrame(airPointTick);
+}
+async function setAir(on){airOn=on;$("airPanel").classList.toggle("on",on);$("airBtn").classList.toggle("on",on);
+  document.querySelector('[data-smart="air"]').classList.toggle("on",on);
+  if(on){showToast("⌨️ Air Typing — আঙুল দেখিয়ে অক্ষরে ধরো");if(!gestureOn)await setGesture(true);airPointTick()}}
+$("airBtn").addEventListener("click",()=>setAir(!airOn));
+$("smartChips").addEventListener("click",e=>{
+  const b=e.target.closest("[data-smart]");if(!b)return;const m=b.dataset.smart;
+  if(m==="night")$("nightBtn").click();
+  else if(m==="wifi")setWifi(!wifiOn);
+  else if(m==="motion")setMotion(!motionOn);
+  else if(m==="air")setAir(!airOn);
+  else if(m==="xray"){const on=filterName!=="xray";setFilterByName(on?"xray":"none");b.classList.toggle("on",on);
+    showToast(on?"🩻 X-Ray সিমুলেশন — আসল X-ray নয়, শুধু ভিজ্যুয়াল ইফেক্ট":"X-Ray Sim বন্ধ")}
+  else if(m==="offline")registerOffline(true);
+});
+/* Offline cache (web/PWA; APK already bundles the app) */
+async function registerOffline(manual){
+  const info=$("offlineInfo");
+  if(!("serviceWorker" in navigator)){if(manual)showToast("এই মোডে অফলাইন ক্যাশ: APK-তে অ্যাপ বান্ডল করা আছে 📴");return}
+  try{const reg=await navigator.serviceWorker.register("sw.js");
+    if(info)info.textContent="📴 Offline Cache চালু — অ্যাপ শেল সেভ হয়েছে। হাত/ফেস মডেল একবার লোড হলে ক্যাশ থেকে চলার চেষ্টা করবে।";
+    document.querySelector('[data-smart="offline"]').classList.add("on");
+    if(manual)showToast("Offline Cache চালু 📴");
+  }catch(e){if(info)info.textContent="Offline Cache এই মোডে চালু হয়নি — APK-তে অ্যাপ এমনিতেই বান্ডল করা।";
+    if(manual)showToast("Offline Cache চালু হয়নি")}
+}
+addEventListener("online",()=>{if(wifiOn)updateWifi()});
+addEventListener("offline",()=>{showToast("📴 অফলাইন মোড — ক্যামেরা/ফিল্টার চলবে");if(wifiOn)updateWifi()});
+registerOffline(false);
+
 /* deep-link: ?demo=1 opens demo mode (used for screenshots / preview) */
-const _q=new URLSearchParams(location.search);if(_q.get("demo")==="1"){startDemo();if(_q.get("gesture")==="1")setGesture(true);if(_q.get("face")==="1")setFace(true)}else if(_q.get("autostart")==="1")startCamera();
+const _q=new URLSearchParams(location.search);if(_q.get("demo")==="1"){startDemo();if(_q.get("gesture")==="1")setGesture(true);if(_q.get("face")==="1")setFace(true);if(_q.get("smart")==="1"){setWifi(true);setMotion(true);setAir(true);setFilterByName("nightvision");$("nightBtn").classList.add("on")}}else if(_q.get("autostart")==="1")startCamera();
 </script>
 </body>
 </html>

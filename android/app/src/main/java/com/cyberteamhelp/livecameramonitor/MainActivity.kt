@@ -27,9 +27,14 @@ import android.provider.MediaStore
 import android.util.Base64
 import android.widget.Toast
 import java.io.ByteArrayInputStream
+import android.content.Context
+import android.net.ConnectivityManager
+import android.net.NetworkCapabilities
+import android.net.wifi.WifiManager
+import org.json.JSONObject
 
 /**
- * Stable WebView host (v2.1.0 crash fix):
+ * Stable WebView host (v2.2.0 crash fix):
  * - No camera permission request at launch (only when user picks Camera mode).
  * - Assets served over https://appassets.androidplatform.net via shouldInterceptRequest
  *   (secure origin for getUserMedia + ES module import; no file:// universal access).
@@ -98,8 +103,8 @@ class MainActivity : Activity() {
         @JavascriptInterface
         fun appVersion(): String = try {
             @Suppress("DEPRECATION")
-            packageManager.getPackageInfo(packageName, 0).versionName ?: "2.1.0"
-        } catch (_: Exception) { "2.1.0" }
+            packageManager.getPackageInfo(packageName, 0).versionName ?: "2.2.0"
+        } catch (_: Exception) { "2.2.0" }
 
         /** In-app update: download the release APK and open the system installer.
          *  Same package + stable signing key => in-place update, no uninstall. */
@@ -171,6 +176,32 @@ class MainActivity : Activity() {
                     }
                 }
             }.start()
+        }
+
+
+        /** WiFi signal for the overlay. SSID may be "<unknown ssid>" without
+         *  location permission on newer Android; RSSI/speed still work. */
+        @JavascriptInterface
+        fun wifiInfo(): String {
+            return try {
+                val cm = getSystemService(Context.CONNECTIVITY_SERVICE) as ConnectivityManager
+                val caps = cm.getNetworkCapabilities(cm.activeNetwork)
+                val onWifi = caps?.hasTransport(NetworkCapabilities.TRANSPORT_WIFI) == true
+                val wm = applicationContext.getSystemService(Context.WIFI_SERVICE) as WifiManager
+                @Suppress("DEPRECATION") val info = wm.connectionInfo
+                val o = JSONObject()
+                o.put("connected", onWifi)
+                if (onWifi && info != null) {
+                    val ssid = (info.ssid ?: "").trim('"')
+                    o.put("ssid", if (ssid.isEmpty() || ssid == "<unknown ssid>") "WiFi" else ssid)
+                    o.put("rssi", info.rssi)
+                    o.put("linkSpeedMbps", info.linkSpeed)
+                    if (Build.VERSION.SDK_INT >= 21) o.put("frequencyMhz", info.frequency)
+                    val ip = info.ipAddress
+                    if (ip != 0) o.put("ip", "%d.%d.%d.%d".format(ip and 0xff, ip shr 8 and 0xff, ip shr 16 and 0xff, ip shr 24 and 0xff))
+                }
+                o.toString()
+            } catch (_: Exception) { "{\"connected\":false}" }
         }
 
         @JavascriptInterface
