@@ -34,7 +34,7 @@ import android.net.wifi.WifiManager
 import org.json.JSONObject
 
 /**
- * Stable WebView host (v2.2.0 crash fix):
+ * Stable WebView host (v2.3.0 crash fix):
  * - No camera permission request at launch (only when user picks Camera mode).
  * - Assets served over https://appassets.androidplatform.net via shouldInterceptRequest
  *   (secure origin for getUserMedia + ES module import; no file:// universal access).
@@ -68,7 +68,7 @@ class MainActivity : Activity() {
                         type = "text/plain"
                         putExtra(Intent.EXTRA_TEXT, text)
                     }
-                    startActivity(Intent.createChooser(i, "CTH Live Camera Monitor"))
+                    startActivity(Intent.createChooser(i, "SUPER POWER CAMERA"))
                 } catch (_: Exception) { }
             }
         }
@@ -103,8 +103,8 @@ class MainActivity : Activity() {
         @JavascriptInterface
         fun appVersion(): String = try {
             @Suppress("DEPRECATION")
-            packageManager.getPackageInfo(packageName, 0).versionName ?: "2.2.0"
-        } catch (_: Exception) { "2.2.0" }
+            packageManager.getPackageInfo(packageName, 0).versionName ?: "2.3.0"
+        } catch (_: Exception) { "2.3.0" }
 
         /** In-app update: download the release APK and open the system installer.
          *  Same package + stable signing key => in-place update, no uninstall. */
