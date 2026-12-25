@@ -303,6 +303,18 @@ body.beautyOn #cam{filter:brightness(var(--beautyBright,100%)) sepia(var(--skinS
 #hackerTerm .dim{color:#15803d}
 body.clean #hackerPanel{opacity:0;pointer-events:none}
 body.ov-off-hacker #hackerPanel{display:none!important}
+/* v3.3.0 two-phone video call */
+#callPanel{position:absolute;right:10px;top:150px;width:min(300px,80vw);max-height:62vh;overflow:auto;z-index:19;display:none;border-radius:18px;padding:0 12px 12px;background:rgba(8,10,34,.9);border:1px solid rgba(34,211,238,.65);box-shadow:0 18px 50px rgba(0,0,0,.55),0 0 26px rgba(34,211,238,.35);backdrop-filter:blur(10px);color:#e0f2fe}
+#callPanel.on{display:block}
+#callPanel h4{margin:2px 0 6px;font-size:14px}
+#remoteVideo{width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:14px;background:#020617;border:1px solid rgba(255,255,255,.25)}
+#callLocalWrap{position:relative;margin-top:-86px;margin-left:10px;width:64px;height:86px}
+#localVideo{width:64px;height:86px;object-fit:cover;border-radius:10px;border:2px solid var(--cyan);background:#000}
+#callStatus{font-size:11.5px;color:#a5f3fc;margin:8px 0;line-height:1.5}
+#roomCode{font-family:ui-monospace,monospace;font-size:20px;font-weight:900;letter-spacing:.18em;color:#fde68a;text-shadow:0 0 14px rgba(251,191,36,.7)}
+#callPanel input{width:100%;box-sizing:border-box;padding:10px;border-radius:11px;border:1px solid rgba(255,255,255,.35);background:rgba(255,255,255,.08);color:#fff;font-weight:800;letter-spacing:.14em;text-transform:uppercase;margin:6px 0}
+body.clean #callPanel{opacity:0;pointer-events:none}
+body.ov-off-call #callPanel{display:none!important}
 </style>
 </head>
 <body>
@@ -380,6 +392,24 @@ body.ov-off-hacker #hackerPanel{display:none!important}
     <div style="font-size:9.5px;color:#15803d;margin-top:6px">শুধু নিজের ফোনের লাইভ স্ট্যাটস + টার্মিনাল লুক — কারো সিস্টেমে ঢোকা নয়।</div>
   </div>
 
+  <div id="callPanel" aria-label="দুই ফোন ভিডিও কল">
+    <h4>📞 দুই ফোন ভিডিও কল</h4>
+    <video id="remoteVideo" autoplay playsinline></video>
+    <div id="callLocalWrap"><video id="localVideo" autoplay playsinline muted></video></div>
+    <div id="callStatus">রুম বানাও, কোড/লিংক বন্ধুকে পাঠাও। বন্ধু একই অ্যাপে কোড বসিয়ে Join করলেই কল যুক্ত হবে।</div>
+    <div>রুম কোড: <span id="roomCode">------</span></div>
+    <input id="roomInput" maxlength="8" placeholder="বন্ধুর কোড বসাও (যেমন K7X2P9)" autocomplete="off">
+    <div class="chips">
+      <button class="chip" id="callCreateBtn">🏠 রুম বানাও</button>
+      <button class="chip" id="callJoinBtn">📲 Join করো</button>
+      <button class="chip" id="callShareBtn">🔗 লিংক শেয়ার</button>
+      <button class="chip" id="callMuteBtn">🎙️ মিউট</button>
+      <button class="chip" id="callFlipBtn">🔄 ক্যামেরা বদলাও</button>
+      <button class="chip" id="callEndBtn">📴 কল শেষ</button>
+    </div>
+    <div style="font-size:10px;color:var(--mut);line-height:1.55;margin-top:7px">WebRTC peer-to-peer: ভিডিও সরাসরি দুই ফোনের মধ্যে যায়, সার্ভারে সেভ হয় না। রুম কোড যার কাছে থাকবে সে-ই join করতে পারবে, অচেনা কাউকে দিও না। কিছু নেটওয়ার্কে (কড়া NAT) TURN ছাড়া যুক্ত নাও হতে পারে — তখন WiFi বদলে চেষ্টা করো।</div>
+  </div>
+
   <div id="startCard">
     <div class="card">
       <img class="logoImg" alt="SUPER POWER CAMERA আইকন" src="data:image/webp;base64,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">
@@ -389,7 +419,7 @@ body.ov-off-hacker #hackerPanel{display:none!important}
       <button class="ghostBtn" id="demoBtn">ক্যামেরা ছাড়া ডেমো মোড দেখো</button>
       <div id="errBox" role="alert"></div>
       <div class="feat"><span>4K-Ready Camera</span><span>✋ Finger Magic</span><span>44 Filters</span><span>Pro Presets</span><span>🧠 Face AI</span><span>🌙 Night Vision</span><span>🩻 X-Ray Sim</span><span>📶 WiFi</span><span>🏃 Motion</span><span>⌨️ Air Typing</span><span>🌡️ Thermal Sim</span><span>🛰️ Satellite Live</span><span>📴 Offline</span><span>RGB Frame</span><span>Live Coding</span><span>Photo + Video</span><span>In-App Update</span><span>📷📷 Dual PiP</span><span>🌐 Panorama</span><span>🎙️ Voice</span><span>🔳 QR</span><span>🧮 Math</span><span>🔴 Stream</span></div>
-      <p style="margin:14px 0 0;font-size:11px">MEHEBUB HASAN SHIMUL · CYBER TEAM HELP · v3.2.0<br>ক্যামেরা শুধু তোমার ফোনেই চলে — কোথাও আপলোড হয় না।</p>
+      <p style="margin:14px 0 0;font-size:11px">MEHEBUB HASAN SHIMUL · CYBER TEAM HELP · v3.3.0<br>ক্যামেরা শুধু তোমার ফোনেই চলে — কোথাও আপলোড হয় না।</p>
     </div>
   </div>
 
@@ -468,6 +498,7 @@ body.ov-off-hacker #hackerPanel{display:none!important}
       <button class="chip" data-smart="satellite">🛰️ Satellite Live</button>
       <button class="chip" data-smart="telemetry">📟 Telemetry HUD</button>
       <button class="chip" data-smart="hacker">💻 Hacker Live</button>
+      <button class="chip" data-smart="call">📞 Video Call</button>
       <button class="chip" data-smart="offline">📴 Offline Cache</button>
     </div>
     <h3 style="margin-top:14px">🌡️ Thermal Palette (সিমুলেশন)</h3>
@@ -567,6 +598,7 @@ body.ov-off-hacker #hackerPanel{display:none!important}
       <button class="chip on" data-overlay="telemetry">📟 Telemetry</button>
       <button class="chip on" data-overlay="gesture">✋ পাওয়ার ট্যাগ</button>
       <button class="chip on" data-overlay="hacker">💻 হ্যাকার লাইভ</button>
+      <button class="chip on" data-overlay="call">📞 ভিডিও কল</button>
     </div>
     <p style="font-size:11px;color:var(--mut);line-height:1.6;margin:8px 0 0">যে overlay বন্ধ করবে সেটা স্ক্রিনে দেখাবে না (ফিচার চলতে থাকবে)। সব প্যানেল এখন ছোট — ভিতরে স্ক্রল হবে, মুখ ঢাকবে না। পছন্দ মনে থাকবে।</p>
     <div class="chips" style="margin-top:8px"><button class="chip" id="layoutResetBtn">🧩 Layout Reset (প্যানেল আগের জায়গায়)</button></div>
@@ -700,7 +732,7 @@ body.ov-off-hacker #hackerPanel{display:none!important}
 const $=id=>document.getElementById(id);
 const cam=$("cam"),demo=$("demo"),startCard=$("startCard"),errBox=$("errBox"),toast=$("toast");
 let stream=null,facing="user",mirror=true,demoMode=false,recorder=null,chunks=[],recStart=0,recTimer=null;
-const APP_VERSION="3.2.0";
+const APP_VERSION="3.3.0";
 let filterName="none",resChoice=1080,fxMode="portal",captureMode="photo",perfMode="balanced",frameName="rainbow";
 const PERF={eco:{handsMs:190,particles:0.4,trail:9},balanced:{handsMs:110,particles:1,trail:18},ultra:{handsMs:65,particles:1.9,trail:30}};
 let gestureOn=false,faceOn=false,thermalOn=false,satOn=false;
@@ -1625,6 +1657,7 @@ $("smartChips").addEventListener("click",e=>{
   else if(m==="satellite")setSatellite(!satOn);
   else if(m==="telemetry")setTelemetry(!telemetryOn);
   else if(m==="hacker")setHacker(!hackerOn);
+  else if(m==="call")setCallPanel(!callPanelOn);
   else if(m==="offline")registerOffline(true);
 });
 /* Offline cache (web/PWA; APK already bundles the app) */
@@ -2526,6 +2559,123 @@ window.__proStudio={solveMath,setDual,setNoise,version:APP_VERSION};
 })();
 
 
+/* ================= v3.3.0 Two-phone video call (WebRTC / PeerJS) ================= */
+let callPanelOn=false,peer=null,peerCall=null,callStream=null,callFacing="user",callMuted=false,myRoom="";
+function callStatus(t){const e=$("callStatus");if(e)e.textContent=t}
+function setCallPanel(on){
+  callPanelOn=on;$("callPanel").classList.toggle("on",on);
+  const chip=document.querySelector('[data-smart="call"]');if(chip)chip.classList.toggle("on",on);
+  if(!on)endCall(true);
+}
+function loadPeerJS(){
+  return new Promise((res,rej)=>{
+    if(window.Peer)return res();
+    const sc=document.createElement("script");
+    sc.src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js";
+    sc.onload=()=>res();sc.onerror=()=>rej(new Error("PeerJS লোড হয়নি — ইন্টারনেট চেক করো"));
+    document.head.appendChild(sc);
+  });
+}
+async function getCallStream(){
+  if(callStream)return callStream;
+  callStream=await navigator.mediaDevices.getUserMedia({
+    video:{facingMode:callFacing,width:{ideal:720},height:{ideal:960}},
+    audio:{echoCancellation:true,noiseSuppression:true}});
+  $("localVideo").srcObject=callStream;
+  return callStream;
+}
+function wireCall(c){
+  peerCall=c;
+  c.on("stream",rs=>{$("remoteVideo").srcObject=rs;callStatus("✅ যুক্ত হয়েছে! বন্ধুর ভিডিও চলছে।")});
+  c.on("close",()=>callStatus("📴 কল শেষ হয়েছে। আবার রুম বানিয়ে/Join করে শুরু করো।"));
+  c.on("error",e=>callStatus("⚠️ কল সমস্যা: "+(e&&e.message||e)));
+}
+function newPeer(id){
+  return new Promise((res,rej)=>{
+    const pr=new Peer(id,{debug:0,config:{iceServers:[
+      {urls:"stun:stun.l.google.com:19302"},{urls:"stun:stun1.l.google.com:19302"}]}});
+    pr.on("open",()=>res(pr));
+    pr.on("error",e=>rej(e));
+  });
+}
+async function createRoom(){
+  try{
+    callStatus("রুম বানানো হচ্ছে… ক্যামেরা/মাইক Allow করো।");
+    await loadPeerJS();await getCallStream();
+    const code=Array.from({length:6},()=>"ABCDEFGHJKMNPQRSTUVWXYZ23456789"[Math.floor(Math.random()*31)]).join("");
+    if(peer)peer.destroy();
+    peer=await newPeer("spc-room-"+code.toLowerCase());
+    myRoom=code;$("roomCode").textContent=code;$("roomInput").value=code;
+    peer.on("call",async c=>{wireCall(c);c.answer(await getCallStream());
+      callStatus("📲 বন্ধু join করেছে — যুক্ত হচ্ছে…")});
+    peer.on("disconnected",()=>{try{peer.reconnect()}catch(e){}});
+    callStatus("🏠 রুম তৈরি! কোড "+code+" — 🔗 লিংক শেয়ার চেপে বন্ধুকে পাঠাও, বন্ধু Join করলেই কল শুরু।");
+  }catch(e){callStatus("⚠️ রুম হয়নি: "+(e&&e.message||e)+" — আবার চেষ্টা করো।")}
+}
+async function joinRoom(){
+  try{
+    const code=($("roomInput").value||"").trim().toUpperCase();
+    if(code.length<4){callStatus("আগে বন্ধুর রুম কোড বসাও।");return}
+    callStatus("Join হচ্ছে… ক্যামেরা/মাইক Allow করো।");
+    await loadPeerJS();const stream=await getCallStream();
+    if(peer)peer.destroy();
+    peer=await newPeer(undefined);
+    myRoom=code;$("roomCode").textContent=code;
+    wireCall(peer.call("spc-room-"+code.toLowerCase(),stream));
+    callStatus("📲 "+code+" রুমে কল যাচ্ছে — বন্ধু রুমে থাকলে যুক্ত হবে।");
+  }catch(e){callStatus("⚠️ Join হয়নি: "+(e&&e.message||e)+" — কোড ঠিক আছে কিনা দেখো।")}
+}
+function callShareText(){
+  const code=myRoom||($("roomInput").value||"").trim().toUpperCase();
+  const base=(location.protocol.startsWith("http")&&!location.hostname.includes("appassets"))
+    ?location.origin+location.pathname
+    :"https://github.com/mehebubhasanshimul/cth-live-camera-monitor/releases/latest";
+  const link=code?base+"?room="+code:base;
+  return "📞 SUPER POWER CAMERA ভিডিও কলে আসো!\nরুম কোড: "+(code||"(আগে রুম বানাও)")+
+    "\nলিংক: "+link+"\nঅ্যাপ খুলে স্মার্ট ট্যাব → 📞 Video Call → কোড বসিয়ে Join করো।";
+}
+function endCall(silent){
+  try{if(peerCall)peerCall.close()}catch(e){}
+  try{if(peer)peer.destroy()}catch(e){}
+  peer=null;peerCall=null;
+  if(callStream){callStream.getTracks().forEach(t=>t.stop());callStream=null}
+  const rv=$("remoteVideo"),lv=$("localVideo");
+  if(rv)rv.srcObject=null;if(lv)lv.srcObject=null;
+  if(!silent)callStatus("📴 কল শেষ। আবার রুম বানিয়ে/Join করে শুরু করো।");
+}
+$("callCreateBtn").addEventListener("click",createRoom);
+$("callJoinBtn").addEventListener("click",joinRoom);
+$("callEndBtn").addEventListener("click",()=>endCall(false));
+$("callShareBtn").addEventListener("click",async()=>{
+  const text=callShareText();
+  try{
+    if(window.AndroidBridge&&AndroidBridge.shareText){AndroidBridge.shareText(text);return}
+    if(navigator.share){await navigator.share({title:"SUPER POWER CAMERA Video Call",text});return}
+    await navigator.clipboard.writeText(text);showToast("🔗 কল লিংক কপি হয়েছে");
+  }catch(e){showToast("শেয়ার হয়নি — কোডটা নিজে পাঠাও: "+(myRoom||""))}
+});
+$("callMuteBtn").addEventListener("click",e=>{
+  callMuted=!callMuted;
+  if(callStream)callStream.getAudioTracks().forEach(t=>t.enabled=!callMuted);
+  e.currentTarget.classList.toggle("on",callMuted);
+  e.currentTarget.textContent=callMuted?"🔇 আনমিউট":"🎙️ মিউট";
+});
+$("callFlipBtn").addEventListener("click",async()=>{
+  callFacing=callFacing==="user"?"environment":"user";
+  if(!callStream){showToast("কল শুরু হলে ক্যামেরা বদলাবে");return}
+  try{
+    const ns=await navigator.mediaDevices.getUserMedia({video:{facingMode:callFacing},audio:false});
+    const nt=ns.getVideoTracks()[0];
+    const sender=peerCall&&peerCall.peerConnection&&
+      peerCall.peerConnection.getSenders().find(s=>s.track&&s.track.kind==="video");
+    if(sender)await sender.replaceTrack(nt);
+    callStream.getVideoTracks().forEach(t=>{t.stop();callStream.removeTrack(t)});
+    callStream.addTrack(nt);$("localVideo").srcObject=callStream;
+  }catch(e){showToast("ক্যামেরা বদলানো যায়নি")}
+});
+window.__videoCall={create:createRoom,join:joinRoom,end:()=>endCall(false),
+  setPanel:setCallPanel,get room(){return myRoom},shareText:callShareText};
+
 /* ================= v3.2.0 Hacker Live screen ================= */
 let hackerOn=false,hackerTimer=null,hackerLine=0;
 const HK_LINES=["$ whoami","super-power-camera --live","$ scan --own-device only","[OK] camera stream locked","[OK] filters: 44 loaded","[OK] finger-magic engine ready","$ matrix --rain --green","01001000 01000001 01000011 01001011","[OK] face-ai on-device","[OK] satellite link standby","$ wifi --monitor","[OK] signal visualizer ready","$ thermal --simulation","[WARN] sim only, no thermal sensor","$ xray --simulation","[WARN] visual effect only","$ stream --overlay ready","[OK] all systems nominal","$ exit --never ;-) "];
@@ -2558,7 +2708,7 @@ window.__hacker={set:setHacker,get on(){return hackerOn}};
 /* v3.2.0: ONLY small overlay screens move/resize. Camera button, bottom bar,
    rail and topbar are fixed main UI and are NOT in this list. */
 const PANELS=["sheet","satPanel","vcamPanel","wifiPanel","motionPanel","airPanel","facePanel",
-  "codePanel","hackerPanel","telemetry","gestureTag","thermalTag","subtitleBar","streamOverlay","panoGuide","pipCam"];
+  "codePanel","hackerPanel","callPanel","telemetry","gestureTag","thermalTag","subtitleBar","streamOverlay","panoGuide","pipCam"];
 const SMALL=new Set(["telemetry","gestureTag","thermalTag","subtitleBar","streamOverlay","panoGuide"]);
 let layout={};try{layout=JSON.parse(localStorage.getItem("cth-overlay-layout")||"{}")}catch(e){}
 function saveLayout(){try{localStorage.setItem("cth-overlay-layout",JSON.stringify(layout))}catch(e){}}
@@ -2584,6 +2734,7 @@ function closePanel(id){
     if(id==="airPanel")return setAir(false);
     if(id==="facePanel")return setFace(false);
     if(id==="hackerPanel")return setHacker(false);
+    if(id==="callPanel")return setCallPanel(false);
     if(id==="telemetry")return setTelemetry(false);
     if(id==="pipCam"){if(window.__proStudio)window.__proStudio.setDual(false);return}
     if(id==="codePanel"){el.style.display="none";const b=$("codeBtn");if(b)b.classList.remove("on");return}
@@ -2668,13 +2819,13 @@ window.__cthBack=function(){
   if($("updateModal").classList.contains("on")){$("updateModal").classList.remove("on");return true}
   if(document.body.classList.contains("clean")){document.body.classList.remove("clean");return true}
   for(const [id,fn] of [["satPanel",()=>setSatellite(false)],["vcamPanel",()=>$("vcamPanel").classList.remove("on")],
-      ["wifiPanel",()=>setWifi(false)],["motionPanel",()=>setMotion(false)],["airPanel",()=>setAir(false)],["facePanel",()=>setFace(false)],["hackerPanel",()=>setHacker(false)]]){
+      ["wifiPanel",()=>setWifi(false)],["motionPanel",()=>setMotion(false)],["airPanel",()=>setAir(false)],["facePanel",()=>setFace(false)],["hackerPanel",()=>setHacker(false)],["callPanel",()=>setCallPanel(false)]]){
     if($(id).classList.contains("on")){fn();return true}}
   if($("sheet").classList.contains("on")){$("dockClose").click();return true}
   return false;
 };
 /* deep-link: ?demo=1 opens demo mode (used for screenshots / preview) */
-const _q=new URLSearchParams(location.search);if(_q.get("demo")==="1"){startDemo();if(_q.get("gesture")==="1")setGesture(true);if(_q.get("face")==="1")setFace(true);if(_q.get("thermal")==="1")setThermal(true);if(_q.get("sat")==="1")setSatellite(true);if(_q.get("telemetry")==="1")setTelemetry(true);if(_q.get("tab")&&window.__openDock)window.__openDock(_q.get("tab"));if(_q.get("wifi")==="1")setWifi(true);if(_q.get("hacker")==="1")setHacker(true);if(_q.get("smart")==="1"){setWifi(true);setMotion(true);setAir(true);setFilterByName("nightvision");$("nightBtn").classList.add("on");setMask("hacker");document.body.dataset.theme="hacker"}}else if(_q.get("autostart")==="1")startCamera();
+const _q=new URLSearchParams(location.search);if(_q.get("demo")==="1"){startDemo();if(_q.get("gesture")==="1")setGesture(true);if(_q.get("face")==="1")setFace(true);if(_q.get("thermal")==="1")setThermal(true);if(_q.get("sat")==="1")setSatellite(true);if(_q.get("telemetry")==="1")setTelemetry(true);if(_q.get("tab")&&window.__openDock)window.__openDock(_q.get("tab"));if(_q.get("wifi")==="1")setWifi(true);if(_q.get("hacker")==="1")setHacker(true);if(_q.get("call")==="1"||_q.get("room")){setCallPanel(true);if(_q.get("room"))$("roomInput").value=_q.get("room").toUpperCase()}if(_q.get("smart")==="1"){setWifi(true);setMotion(true);setAir(true);setFilterByName("nightvision");$("nightBtn").classList.add("on");setMask("hacker");document.body.dataset.theme="hacker"}}else if(_q.get("autostart")==="1")startCamera();
 </script>
 </body>
 </html>

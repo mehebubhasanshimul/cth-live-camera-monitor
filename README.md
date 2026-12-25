@@ -1,8 +1,15 @@
-# SUPER POWER CAMERA 📷⚡ v3.2.0
+# SUPER POWER CAMERA 📷⚡ v3.3.0
 
 ফোনটাই এখন মাথা-নষ্ট ক্যামেরা — হাই-রেজ লাইভ মনিটর, হাতের ইশারায় ম্যাজিক সার্কেল সুপার পাওয়ার, ফেস AI, ভয়ংকর ফিউচারিস্টিক ফিল্টার, কোডিং ওভারলে।
 
-**Developer:** MEHEBUB HASAN SHIMUL · **CYBER TEAM HELP** · v3.2.0
+**Developer:** MEHEBUB HASAN SHIMUL · **CYBER TEAM HELP** · v3.3.0
+
+## v3.3.0 দুই-ফোন ভিডিও কল + Play Store প্রস্তুতি
+- 📞 **দুই ফোন ভিডিও কল** (স্মার্ট ট্যাব): রুম বানাও → ৬-অক্ষরের কোড + শেয়ার লিংক → বন্ধু কোড বসিয়ে Join; WebRTC peer-to-peer (PeerJS সিগন্যালিং), মিউট/ক্যামেরা বদল/কল শেষ, ছোট draggable প্যানেল + উপরে ✕; `?room=CODE` লিংকে কোড নিজে বসে। ভিডিও সার্ভারে সেভ হয় না; কড়া NAT-এ TURN ছাড়া যুক্ত নাও হতে পারে
+- 🎙️ Android মাইক পারমিশন (শুধু কল শুরু করলেই) + WebView অডিও-ক্যাপচার গ্রান্ট
+- 🏪 **Play Store প্রস্তুতি**: `privacy.html` (Privacy Policy), `PLAY-STORE-BN.md` (Data Safety তৈরি উত্তর, release keystore/signing, AAB workflow লেখা, Play-এর আগে করণীয়: REQUEST_INSTALL_PACKAGES সরানো, targetSdk বাড়ানো)
+- 🔐 Release signing: env/secrets-এ নিজের keystore দিলে সেটা দিয়ে AAB সাইন, না দিলে stable debug key (শুধু সাইডলোড টেস্ট)
+- আগের সব অক্ষত (44 ফিল্টার, ফিক্সড মূল UI, হ্যাকার লাইভ); versionCode 15, একই stable signing, আনইনস্টল ছাড়া আপডেট
 
 ## v3.2.0 ফিক্সড মূল UI + হ্যাকার লাইভ স্ক্রিন
 - 📌 শুধু ছোট overlay স্ক্রিন (WiFi/স্যাটেলাইট/কোড/হ্যাকার/AI/সেটিংস প্যানেল) টেনে সরানো ও ছোট/বড় করা যায়; ক্যামেরা বাটন, নিচের বার, ডান রেল আর উপরের বার সম্পূর্ণ ফিক্সড — সরবে না (v3.1.0-তে সেভ হওয়া পুরনো পজিশনও পরিষ্কার হয়ে যাবে)

@@ -298,7 +298,8 @@ class MainActivity : Activity() {
             try {
                 if (pending != null) {
                     val wanted = pending.resources.filter {
-                        it == PermissionRequest.RESOURCE_VIDEO_CAPTURE
+                        it == PermissionRequest.RESOURCE_VIDEO_CAPTURE ||
+                        it == PermissionRequest.RESOURCE_AUDIO_CAPTURE
                     }.toTypedArray()
                     if (granted && wanted.isNotEmpty()) pending.grant(wanted) else pending.deny()
                 }
@@ -437,15 +438,20 @@ class MainActivity : Activity() {
                 runOnUiThread {
                     try {
                         val wanted = request.resources.filter {
-                            it == PermissionRequest.RESOURCE_VIDEO_CAPTURE
+                            it == PermissionRequest.RESOURCE_VIDEO_CAPTURE ||
+                            it == PermissionRequest.RESOURCE_AUDIO_CAPTURE
                         }.toTypedArray()
                         val granted = checkSelfPermission(Manifest.permission.CAMERA) ==
+                            PackageManager.PERMISSION_GRANTED &&
+                            checkSelfPermission(Manifest.permission.RECORD_AUDIO) ==
                             PackageManager.PERMISSION_GRANTED
                         if (wanted.isNotEmpty() && granted) request.grant(wanted)
                         else if (wanted.isNotEmpty()) {
-                            // Ask Android first, then grant/deny this WebView request.
+                            // Ask Android first (camera+mic for video call),
+                            // then grant/deny this WebView request.
                             pendingPermissionRequest = request
-                            requestPermissions(arrayOf(Manifest.permission.CAMERA), 7)
+                            requestPermissions(
+                                arrayOf(Manifest.permission.CAMERA, Manifest.permission.RECORD_AUDIO), 7)
                         } else request.deny()
                     } catch (_: Exception) {
                         try { request.deny() } catch (_: Exception) { }
