@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="theme-color" content="#05070f">
-<meta name="description" content="CTH Live Camera Monitor — ফোনকে RGB গ্লো ফ্রেমসহ লাইভ ক্যামেরা মনিটর বানাও। কোডিং ওভারলে, ঘড়ি, ফটো, রেকর্ড। MEHEBUB HASAN SHIMUL · CYBER TEAM HELP">
-<title>CTH Live Camera Monitor</title>
+<meta name="description" content="CTH Live Camera Monitor v2.0.0 — হাই-রেজ লাইভ ক্যামেরা, হাতের ইশারায় ম্যাজিক সার্কেল, ফেস অ্যানালাইসিস, ফিউচারিস্টিক ফিল্টার, কোডিং ওভারলে। MEHEBUB HASAN SHIMUL · CYBER TEAM HELP">
+<title>CTH Live Camera Monitor v2.0.0</title>
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <style>
@@ -90,6 +90,26 @@ input[type=range]{flex:1;accent-color:var(--cyan);height:28px}
 body.clean #topbar,body.clean #controls,body.clean #codePanel,body.clean #sheet{opacity:0;pointer-events:none}
 body.clean #controls{transform:translateY(24px)}
 #flash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none;z-index:8}
+
+#fx{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:3}
+#resBadge{display:inline-flex;margin-top:6px;margin-left:6px;padding:3px 10px;border-radius:999px;background:rgba(0,0,0,.55);border:1px solid var(--line);font-size:10.5px;font-weight:800;letter-spacing:.08em;color:#a5f3fc}
+#facePanel{position:absolute;right:14px;top:118px;width:min(230px,52vw);z-index:4;display:none;background:rgba(4,10,24,.72);border:1px solid var(--line);border-radius:16px;padding:12px 14px;backdrop-filter:blur(10px);font-size:12px;line-height:1.75}
+#facePanel.on{display:block}
+#facePanel h4{margin:0 0 4px;font-size:12.5px;letter-spacing:.05em}
+#facePanel .big{font-size:20px;font-weight:900;color:var(--cyan)}
+#facePanel .disc{font-size:10px;color:var(--mut);line-height:1.5;margin-top:6px}
+#gestureTag{position:absolute;left:50%;top:118px;transform:translateX(-50%);z-index:4;display:none;padding:7px 16px;border-radius:999px;background:rgba(20,8,40,.75);border:1px solid #f59e0b;color:#fde68a;font-weight:900;font-size:13px;letter-spacing:.06em;box-shadow:0 0 22px rgba(245,158,11,.55)}
+#gestureTag.on{display:block}
+#btnRow{flex-wrap:nowrap;overflow-x:auto;justify-content:flex-start;padding-bottom:2px;scrollbar-width:none}
+#btnRow::-webkit-scrollbar{display:none}
+.ctl{flex:0 0 auto}
+#shutter{flex:0 0 auto}
+#updateModal{position:absolute;inset:0;z-index:20;display:none;align-items:center;justify-content:center;padding:20px;background:rgba(2,4,12,.66);backdrop-filter:blur(6px)}
+#updateModal.on{display:flex}
+#updateModal .card{text-align:left}
+#updateModal .card h2{margin:0 0 8px;font-size:20px}
+#updateNotes{max-height:34vh;overflow:auto;font-size:12.5px;color:var(--mut);line-height:1.65;white-space:pre-wrap;margin:8px 0 14px}
+body.clean #facePanel,body.clean #gestureTag{opacity:0;pointer-events:none}
 @media (max-width:560px){#codePanel{bottom:132px;width:64vw;font-size:10.5px}#clock{font-size:21px}.ctl{min-width:50px}#shutter{width:64px;height:64px}}
 @media (prefers-reduced-motion:reduce){#frame,#demo{animation:none}}
 </style>
@@ -99,15 +119,18 @@ body.clean #controls{transform:translateY(24px)}
  <div id="frame"><div id="screen">
   <div id="demo"></div>
   <video id="cam" autoplay playsinline muted></video>
-  <div id="grid"></div><div id="vignette"></div><div id="flash"></div>
+  <div id="grid"></div><canvas id="fx"></canvas><div id="vignette"></div><div id="flash"></div>
 
   <div id="topbar">
     <div class="brand">CTH LIVE CAMERA MONITOR<small>MEHEBUB HASAN SHIMUL · CYBER TEAM HELP</small>
-      <span id="liveBadge"><span id="liveDot"></span><span id="liveTxt">STANDBY</span></span>
+      <span id="liveBadge"><span id="liveDot"></span><span id="liveTxt">STANDBY</span></span><span id="resBadge">—</span>
     </div>
     <div id="clockBox"><div id="clock">--:--:--</div><div id="dateLine">—</div></div>
   </div>
 
+  <div id="gestureTag">✋ হাত দেখাও</div>
+  <div id="facePanel"><h4>🧠 AI ফেস অ্যানালাইসিস</h4><div id="faceBody">ফেস খুঁজছি…</div>
+    <div class="disc">বয়স/অনুভূতি AI অনুমান মাত্র, ভুল হতে পারে। সুস্থ/অসুস্থ নির্ণয় (মেডিকেল ডায়াগনসিস) এটা করে না — শুধু আলো, মুড আর এনার্জির ইঙ্গিত দেয়। শরীর খারাপ লাগলে ডাক্তার দেখাও। সব হিসাব ফোনেই হয়, ছবি আপলোড হয় না।</div></div>
   <div id="recTime"><i></i><span id="recClock">00:00</span></div>
 
   <div id="codePanel">
@@ -119,12 +142,12 @@ body.clean #controls{transform:translateY(24px)}
     <div class="card">
       <svg class="logo" viewBox="0 0 108 108" aria-hidden="true"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#22d3ee"/><stop offset=".55" stop-color="#818cf8"/><stop offset="1" stop-color="#e879f9"/></linearGradient></defs><rect x="4" y="4" width="100" height="100" rx="24" fill="#070b24" stroke="url(#lg)" stroke-width="4"/><circle cx="54" cy="54" r="24" fill="none" stroke="url(#lg)" stroke-width="5"/><circle cx="54" cy="54" r="11" fill="#0ea5e9"/><circle cx="59" cy="49" r="4" fill="#e0f2fe"/><circle cx="86" cy="24" r="5" fill="#fb7185"/></svg>
       <h1>CTH <span>Live Camera</span> Monitor</h1>
-      <p>ফোনটাই এখন তোমার লাইভ মনিটর — RGB গ্লো ফ্রেম, কোডিং ওভারলে আর ঘড়িসহ ফুলস্ক্রিন ক্যামেরা। ভিডিওর মতো সেটআপ লুক, সরাসরি ফোনে।</p>
+      <p>ফোনটাই এখন মাথা-নষ্ট ক্যামেরা — হাই-রেজ লাইভ মনিটর, হাতের ইশারায় ম্যাজিক সার্কেল সুপার পাওয়ার, ফেস অ্যানালাইসিস, ভয়ংকর ফিউচারিস্টিক ফিল্টার আর কোডিং ওভারলে।</p>
       <button class="bigBtn" id="startBtn">📷 ক্যামেরা চালু করো</button>
       <button class="ghostBtn" id="demoBtn">ক্যামেরা ছাড়া ডেমো মোড দেখো</button>
       <div id="errBox" role="alert"></div>
-      <div class="feat"><span>RGB Frame</span><span>Live Coding</span><span>Photo</span><span>Record</span><span>Mirror</span><span>Grid</span><span>Filters</span><span>Fullscreen</span></div>
-      <p style="margin:14px 0 0;font-size:11px">MEHEBUB HASAN SHIMUL · CYBER TEAM HELP · v1.0.0<br>ক্যামেরা শুধু তোমার ফোনেই চলে — কোথাও আপলোড হয় না।</p>
+      <div class="feat"><span>4K-Ready Camera</span><span>✋ Magic Gesture</span><span>🧠 Face AI</span><span>Horror FX</span><span>RGB Frame</span><span>Live Coding</span><span>Photo + Video</span><span>In-App Update</span></div>
+      <p style="margin:14px 0 0;font-size:11px">MEHEBUB HASAN SHIMUL · CYBER TEAM HELP · v2.0.0<br>ক্যামেরা শুধু তোমার ফোনেই চলে — কোথাও আপলোড হয় না।</p>
     </div>
   </div>
 
@@ -143,6 +166,11 @@ body.clean #controls{transform:translateY(24px)}
       <button class="chip" data-f="mono">Mono</button>
       <button class="chip" data-f="cool">Cool Blue</button>
       <button class="chip" data-f="vivid">Vivid</button>
+      <button class="chip" data-f="hologram">Hologram</button>
+      <button class="chip" data-f="matrix">Matrix</button>
+      <button class="chip" data-f="inferno">Inferno 🔥</button>
+      <button class="chip" data-f="void">Void Horror 👹</button>
+      <button class="chip" data-f="mystic">Mystic Portal 🌀</button>
     </div>
     <h3 style="margin-top:14px">🖼️ ফ্রেম রঙ</h3>
     <div class="chips" id="frameChips">
@@ -152,6 +180,23 @@ body.clean #controls{transform:translateY(24px)}
       <button class="chip" data-frame="gold">Gold</button>
       <button class="chip" data-frame="green">Matrix Green</button>
     </div>
+    <h3 style="margin-top:14px">📐 ক্যামেরা রেজুলেশন</h3>
+    <div class="chips" id="resChips">
+      <button class="chip" data-res="720">HD 720p</button>
+      <button class="chip on" data-res="1080">Full HD 1080p</button>
+      <button class="chip" data-res="1440">2K 1440p</button>
+      <button class="chip" data-res="2160">4K 2160p</button>
+    </div>
+    <h3 style="margin-top:14px">🔮 সুপার পাওয়ার ইফেক্ট</h3>
+    <div class="chips" id="fxChips">
+      <button class="chip on" data-fx="portal">🌀 Magic Portal</button>
+      <button class="chip" data-fx="horror">👹 Horror</button>
+      <button class="chip" data-fx="cyber">🤖 Cyber HUD</button>
+      <button class="chip" data-fx="off">বন্ধ</button>
+    </div>
+    <h3 style="margin-top:14px">⚙️ আপডেট</h3>
+    <div class="chips"><button class="chip" id="updateCheckBtn">🔄 আপডেট চেক করো (v2.0.0)</button></div>
+    <p style="font-size:11px;color:var(--mut);line-height:1.6;margin:8px 0 0">নতুন ভার্সন এলে অ্যাপের ভিতরেই পপআপ আসবে — Download চাপলেই আপডেট, আনইনস্টল লাগবে না (v2.0.0 থেকে)।</p>
   </div>
 
   <div id="controls">
@@ -160,6 +205,9 @@ body.clean #controls{transform:translateY(24px)}
       <button class="ctl on" id="mirrorBtn" title="মিরর"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 3v18" stroke-dasharray="3 3"/><path d="M8 7 4 12l4 5zM16 7l4 5-4 5z"/></svg>মিরর</button>
       <button class="ctl" id="gridBtn" title="গ্রিড"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 3v18M15 3v18M3 9h18M3 15h18"/></svg>গ্রিড</button>
       <button id="shutter" title="ফটো তোলো" aria-label="ফটো তোলো"></button>
+      <button class="ctl" id="gestureBtn" title="হাতের ইশারা সুপার পাওয়ার"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M8 12V5.5a1.5 1.5 0 0 1 3 0V11m0-6.5v-1a1.5 1.5 0 0 1 3 0V11m0-6a1.5 1.5 0 0 1 3 0v7m0-4a1.5 1.5 0 0 1 3 0v5a7 7 0 0 1-7 7h-1c-2.8 0-4.5-1.2-6-3.8L4 13.5c-.6-1.2.8-2.4 2-1.7L8 13"/></svg>পাওয়ার</button>
+      <button class="ctl" id="faceBtn" title="ফেস অ্যানালাইসিস"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="8.5"/><path d="M8.5 10h.01M15.5 10h.01M8.5 15c1 1.2 2.2 1.8 3.5 1.8S14.5 16.2 15.5 15"/></svg>ফেস AI</button>
+      <button class="ctl" id="modeBtn" title="ফটো / ভিডিও মোড"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="7" width="13" height="11" rx="2"/><path d="m16 11 5-3v9l-5-3"/></svg><span id="modeLbl">ফটো মোড</span></button>
       <button class="ctl" id="recBtn" title="রেকর্ড"><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="12" r="7"/></svg><span id="recLbl">রেকর্ড</span></button>
       <button class="ctl on" id="codeBtn" title="কোডিং ওভারলে"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m8 6-5 6 5 6M16 6l5 6-5 6"/></svg>কোড</button>
       <button class="ctl" id="setBtn" title="সেটিংস"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2.4"/><circle cx="10" cy="17" r="2.4"/></svg>সেটিংস</button>
@@ -167,6 +215,13 @@ body.clean #controls{transform:translateY(24px)}
       <button class="ctl" id="cleanBtn" title="ক্লিন মনিটর মোড"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="5" width="18" height="13" rx="2"/><path d="M9 21h6"/></svg>ক্লিন</button>
     </div>
   </div>
+  <div id="updateModal"><div class="card">
+    <h2>🚀 নতুন আপডেট এসেছে <span id="updateVer"></span></h2>
+    <div id="updateNotes"></div>
+    <button class="bigBtn" id="updateNowBtn">⬇️ এখনই আপডেট করো</button>
+    <button class="ghostBtn" id="updateLaterBtn">পরে করবো</button>
+    <p style="font-size:11px;margin:12px 0 0">আনইনস্টল লাগবে না — একই অ্যাপের উপরেই আপডেট হবে, ডাটা থাকবে।</p>
+  </div></div>
   <div id="toast"></div>
  </div></div>
 </div>
@@ -176,8 +231,14 @@ body.clean #controls{transform:translateY(24px)}
 const $=id=>document.getElementById(id);
 const cam=$("cam"),demo=$("demo"),startCard=$("startCard"),errBox=$("errBox"),toast=$("toast");
 let stream=null,facing="user",mirror=true,demoMode=false,recorder=null,chunks=[],recStart=0,recTimer=null;
-let filterName="none";
-const FILTERS={none:"",neon:"hue-rotate(-12deg) saturate(1.5)",warm:"sepia(.45) saturate(1.25)",mono:"grayscale(1) contrast(1.12)",cool:"hue-rotate(18deg) saturate(1.15)",vivid:"saturate(1.7) contrast(1.12)"};
+const APP_VERSION="2.0.0";
+let filterName="none",resChoice=1080,fxMode="portal",captureMode="photo";
+let gestureOn=false,faceOn=false;
+try{const _sv=JSON.parse(localStorage.getItem("cth-monitor-v2")||"{}");
+  if(_sv.res)resChoice=_sv.res; if(_sv.fx)fxMode=_sv.fx; if(_sv.filter)filterName=_sv.filter;
+  if(_sv.mode)captureMode=_sv.mode;}catch(e){}
+function saveSettings(){try{localStorage.setItem("cth-monitor-v2",JSON.stringify({res:resChoice,fx:fxMode,filter:filterName,mode:captureMode}))}catch(e){}}
+const FILTERS={none:"",neon:"hue-rotate(-12deg) saturate(1.5)",warm:"sepia(.45) saturate(1.25)",mono:"grayscale(1) contrast(1.12)",cool:"hue-rotate(18deg) saturate(1.15)",vivid:"saturate(1.7) contrast(1.12)",hologram:"hue-rotate(160deg) saturate(1.6) brightness(1.12) contrast(1.15)",matrix:"hue-rotate(70deg) saturate(1.9) contrast(1.25) brightness(.95)",inferno:"sepia(.7) hue-rotate(-28deg) saturate(2.1) contrast(1.3)",void:"grayscale(.75) contrast(1.55) brightness(.72)",mystic:"hue-rotate(38deg) saturate(1.85) contrast(1.22) brightness(1.05)"};
 const FRAMES={rainbow:"conic-gradient(from var(--a,0deg),#22d3ee,#818cf8,#e879f9,#fb7185,#fbbf24,#34d399,#22d3ee)",cyan:"conic-gradient(from var(--a,0deg),#164e63,#22d3ee,#a5f3fc,#22d3ee,#164e63)",magenta:"conic-gradient(from var(--a,0deg),#500724,#e879f9,#fbcfe8,#e879f9,#500724)",gold:"conic-gradient(from var(--a,0deg),#713f12,#fbbf24,#fef3c7,#f59e0b,#713f12)",green:"conic-gradient(from var(--a,0deg),#052e16,#22c55e,#bbf7d0,#22c55e,#052e16)"};
 let toastT=null;
 function showToast(m){toast.textContent=m;toast.classList.add("on");clearTimeout(toastT);toastT=setTimeout(()=>toast.classList.remove("on"),2600)}
@@ -191,21 +252,28 @@ function tickClock(){
   }catch(e){$("clock").textContent=now.toLocaleTimeString()}
 }
 tickClock();setInterval(tickClock,1000);
-/* coding overlay typing */
-const CODE=[
-'<span class="cm">// CTH Live Camera Monitor</span>',
-'<span class="kw">const</span> monitor = <span class="kw">await</span> camera.<span class="fn">start</span>({',
-'  facing: <span class="str">"user"</span>, rgb: <span class="kw">true</span>,',
-'  frame: <span class="str">"rainbow-glow"</span>, fps: <span class="num">60</span>',
-'});',
-'monitor.<span class="fn">overlay</span>(<span class="str">"MEHEBUB HASAN SHIMUL"</span>);',
-'<span class="kw">while</span> (monitor.live) {',
-'  code.<span class="fn">type</span>(); clock.<span class="fn">tick</span>();',
-'  <span class="cm">// CYBER TEAM HELP ⚡</span>',
-'}',
-'<span class="fn">console</span>.log(<span class="str">"LIVE ✓ phone = setup"</span>);'
-];
-let codeIdx=0;
+/* coding overlay — synced live with settings, app name in code */
+function buildCode(){
+  const resLabel={720:"HD 720p",1080:"Full HD 1080p",1440:"2K 1440p",2160:"4K 2160p"}[resChoice]||resChoice+"p";
+  return [
+  '<span class="cm">// CTH Live Camera Monitor v'+APP_VERSION+'</span>',
+  '<span class="kw">const</span> app = <span class="str">"CTH Live Camera Monitor"</span>;',
+  '<span class="kw">const</span> monitor = <span class="kw">await</span> camera.<span class="fn">start</span>({',
+  '  resolution: <span class="str">"'+resLabel+'"</span>, fps: <span class="num">60</span>,',
+  '  filter: <span class="str">"'+filterName+'"</span>, mode: <span class="str">"'+captureMode+'"</span>,',
+  '  superPower: <span class="str">"'+fxMode+'"</span>, gesture: <span class="kw">'+gestureOn+'</span>,',
+  '  faceAI: <span class="kw">'+faceOn+'</span>, mirror: <span class="kw">'+mirror+'</span>',
+  '});',
+  'monitor.<span class="fn">overlay</span>(<span class="str">"MEHEBUB HASAN SHIMUL"</span>);',
+  '<span class="kw">while</span> (monitor.live) {',
+  '  hand.<span class="fn">track</span>(); face.<span class="fn">analyze</span>();',
+  '  <span class="cm">// CYBER TEAM HELP ⚡</span>',
+  '}',
+  '<span class="fn">console</span>.log(app + <span class="str">" LIVE ✓"</span>);'
+  ];
+}
+let CODE=buildCode(),codeIdx=0;
+function refreshCode(){CODE=buildCode();codeIdx=Math.min(codeIdx,CODE.length-1)}
 function typeCode(){
   const lines=CODE.slice(Math.max(0,codeIdx-6),codeIdx+1);
   $("codeLines").innerHTML=lines.join("\n")+' <span id="caret"></span>';
@@ -233,7 +301,7 @@ $("rgbSpeed").addEventListener("input",e=>{
 $("filterChips").addEventListener("click",e=>{
   const btn=e.target.closest("[data-f]");if(!btn)return;
   document.querySelectorAll("#filterChips .chip").forEach(x=>x.classList.remove("on"));btn.classList.add("on");
-  filterName=btn.dataset.f;applyLook();showToast("ফিল্টার: "+btn.textContent);
+  filterName=btn.dataset.f;applyLook();saveSettings();refreshCode();showToast("ফিল্টার: "+btn.textContent);
 });
 $("frameChips").addEventListener("click",e=>{
   const btn=e.target.closest("[data-frame]");if(!btn)return;
@@ -257,11 +325,15 @@ async function startCamera(){
   }
   try{
     stopStream();
-    stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:facing},width:{ideal:1920},height:{ideal:1080}},audio:false});
+    const resMap={720:[1280,720],1080:[1920,1080],1440:[2560,1440],2160:[3840,2160]};
+    const [rw,rh]=resMap[resChoice]||[1920,1080];
+    stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:facing},width:{ideal:rw},height:{ideal:rh},frameRate:{ideal:60,max:60}},audio:false});
     cam.srcObject=stream;demoMode=false;demo.style.display="none";cam.style.display="block";
     startCard.style.display="none";setLive(true,"LIVE");
     const track=stream.getVideoTracks()[0];
-    showToast("লাইভ ক্যামেরা চলছে 📷 "+(track&&track.label?track.label:""));
+    const st=track&&track.getSettings?track.getSettings():{};
+    $("resBadge").textContent=(st.width&&st.height)?(st.width+"×"+st.height+(st.frameRate?" · "+Math.round(st.frameRate)+"fps":"")):"LIVE";
+    showToast("লাইভ ক্যামেরা চলছে 📷 "+$("resBadge").textContent);
     applyLook();
   }catch(err){
     const name=err&&err.name||"";
@@ -277,7 +349,7 @@ function showError(msg){
 }
 function startDemo(){
   stopStream();demoMode=true;cam.style.display="none";demo.style.display="block";
-  startCard.style.display="none";errBox.style.display="none";setLive(true,"DEMO LIVE");
+  startCard.style.display="none";errBox.style.display="none";setLive(true,"DEMO LIVE");$("resBadge").textContent="DEMO";
   applyLook();showToast("ডেমো মোড — আসল ক্যামেরার জন্য রিলোড করে পার্মিশন দাও");
 }
 $("startBtn").addEventListener("click",startCamera);
@@ -287,7 +359,7 @@ $("switchBtn").addEventListener("click",async()=>{
   if(demoMode){showToast(facing==="user"?"সামনের ক্যামেরা (ডেমো)":"পেছনের ক্যামেরা (ডেমো)");return}
   if(stream)await startCamera();else showToast(facing==="user"?"সামনের ক্যামেরা সিলেক্ট":"পেছনের ক্যামেরা সিলেক্ট");
 });
-$("mirrorBtn").addEventListener("click",e=>{mirror=!mirror;e.currentTarget.classList.toggle("on",mirror);applyLook();showToast(mirror?"মিরর অন":"মিরর অফ")});
+$("mirrorBtn").addEventListener("click",e=>{mirror=!mirror;e.currentTarget.classList.toggle("on",mirror);applyLook();refreshCode();showToast(mirror?"মিরর অন":"মিরর অফ")});
 $("gridBtn").addEventListener("click",e=>{const on=$("grid").classList.toggle("on");e.currentTarget.classList.toggle("on",on)});
 $("codeBtn").addEventListener("click",e=>{const p=$("codePanel");const show=p.style.display==="none";p.style.display=show?"block":"none";e.currentTarget.classList.toggle("on",show)});
 $("setBtn").addEventListener("click",e=>{const on=$("sheet").classList.toggle("on");e.currentTarget.classList.toggle("on",on)});
@@ -312,7 +384,7 @@ function saveBlob(blob,name){
   showToast("ডাউনলোড হয়েছে: "+name);
 }
 function stamp(){const d=new Date();return d.toISOString().replace(/[:.]/g,"-").slice(0,19)}
-$("shutter").addEventListener("click",()=>{
+$("shutter").addEventListener("click",()=>{ if(captureMode==="video"){$("recBtn").click();return}
   const flash=$("flash");flash.style.transition="none";flash.style.opacity=".9";
   requestAnimationFrame(()=>{flash.style.transition="opacity .45s";flash.style.opacity="0"});
   const cv=document.createElement("canvas");
@@ -326,6 +398,7 @@ $("shutter").addEventListener("click",()=>{
     ctx.save();if(mirror){ctx.translate(W,0);ctx.scale(-1,1)}ctx.drawImage(cam,0,0,W,H);ctx.restore();
   }else{showToast("আগে ক্যামেরা চালু করো 📷");return}
   ctx.filter="none";
+  try{ctx.drawImage($("fx"),0,0,W,H)}catch(e){}
   // RGB frame + branding baked into the photo
   const fg=ctx.createLinearGradient(0,0,W,H);fg.addColorStop(0,"#22d3ee");fg.addColorStop(.5,"#e879f9");fg.addColorStop(1,"#34d399");
   ctx.strokeStyle=fg;ctx.lineWidth=Math.max(8,W*.012);ctx.strokeRect(ctx.lineWidth/2,ctx.lineWidth/2,W-ctx.lineWidth,H-ctx.lineWidth);
@@ -345,6 +418,7 @@ $("recBtn").addEventListener("click",()=>{
   const draw=()=>{
     ctx.save();ctx.filter=`brightness(${$("bright").value}%) contrast(${$("contrast").value}%) saturate(${$("sat").value}%) ${FILTERS[filterName]}`.trim();
     if(mirror){ctx.translate(W,0);ctx.scale(-1,1)}ctx.drawImage(cam,0,0,W,H);ctx.restore();
+    try{ctx.drawImage($("fx"),0,0,W,H)}catch(e){}
     const fg=ctx.createLinearGradient(0,0,W,H);fg.addColorStop(0,"#22d3ee");fg.addColorStop(.5,"#e879f9");fg.addColorStop(1,"#34d399");
     ctx.strokeStyle=fg;ctx.lineWidth=Math.max(8,W*.012);ctx.strokeRect(ctx.lineWidth/2,ctx.lineWidth/2,W-ctx.lineWidth,H-ctx.lineWidth);
     ctx.fillStyle="rgba(0,0,0,.45)";ctx.fillRect(0,H-56,W,56);
@@ -373,8 +447,290 @@ $("recBtn").addEventListener("click",()=>{
 document.addEventListener("visibilitychange",()=>{if(document.hidden&&recorder&&recorder.state==="recording")recorder.stop()});
 window.addEventListener("beforeunload",stopStream);
 applyLook();
+
+/* ================= v2.0.0 engine: gesture power, face AI, update ================= */
+const fx=$("fx"),fctx=fx.getContext("2d");
+let handsFound=[],touchPortal=null,sparks=[],fxT=0;
+function sizeFx(){const r=$("screen").getBoundingClientRect();fx.width=Math.max(2,Math.round(r.width));fx.height=Math.max(2,Math.round(r.height))}
+sizeFx();addEventListener("resize",sizeFx);
+function spawnSparks(x,y,color,n,power){for(let i=0;i<(n||14);i++){const a=Math.random()*Math.PI*2,sp=(0.6+Math.random()*2.6)*(power||1);
+  sparks.push({x,y,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp-0.6,life:1,color,r:1+Math.random()*2.6})}
+  if(sparks.length>420)sparks.splice(0,sparks.length-420)}
+function drawMagicCircle(x,y,R,color,t,gesture){
+  fctx.save();fctx.translate(x,y);
+  fctx.shadowColor=color;fctx.shadowBlur=26;fctx.strokeStyle=color;
+  const ring=(r,w,dash,rot)=>{fctx.save();fctx.rotate(rot);fctx.lineWidth=w;fctx.setLineDash(dash||[]);
+    fctx.beginPath();fctx.arc(0,0,r,0,Math.PI*2);fctx.stroke();fctx.restore()};
+  ring(R,3.2,null,t*0.7);ring(R*0.82,1.6,[10,7],-t*1.1);ring(R*0.58,2.4,null,t*1.6);ring(R*0.34,1.4,[4,5],-t*2.2);
+  // rune ticks
+  fctx.save();fctx.rotate(t*0.7);fctx.lineWidth=2.4;
+  for(let i=0;i<24;i++){const a=i/24*Math.PI*2,r1=R*0.9,r2=R*(i%2?0.99:1.06);
+    fctx.beginPath();fctx.moveTo(Math.cos(a)*r1,Math.sin(a)*r1);fctx.lineTo(Math.cos(a)*r2,Math.sin(a)*r2);fctx.stroke()}
+  fctx.restore();
+  // inner triangle / square (original geometric seal)
+  fctx.save();fctx.rotate(-t*1.3);fctx.lineWidth=2;fctx.beginPath();
+  const sides=gesture==="peace"?4:3;
+  for(let i=0;i<=sides;i++){const a=i/sides*Math.PI*2-Math.PI/2;
+    const px=Math.cos(a)*R*0.58,py=Math.sin(a)*R*0.58;i?fctx.lineTo(px,py):fctx.moveTo(px,py)}
+  fctx.stroke();fctx.restore();
+  const g=fctx.createRadialGradient(0,0,0,0,0,R);
+  g.addColorStop(0,color+"55");g.addColorStop(0.7,color+"18");g.addColorStop(1,"transparent");
+  fctx.fillStyle=g;fctx.beginPath();fctx.arc(0,0,R,0,Math.PI*2);fctx.fill();
+  fctx.restore();
+}
+function drawHorror(x,y,R,t){
+  fctx.save();fctx.translate(x,y);
+  fctx.strokeStyle="rgba(220,38,38,.9)";fctx.shadowColor="#dc2626";fctx.shadowBlur=30;
+  for(let k=0;k<3;k++){fctx.lineWidth=2.6-k*0.6;fctx.beginPath();
+    for(let i=0;i<=40;i++){const a=i/40*Math.PI*2;
+      const rr=R*(0.75+k*0.22)*(1+0.16*Math.sin(a*7+t*6+k));
+      const px=Math.cos(a)*rr,py=Math.sin(a)*rr;i?fctx.lineTo(px,py):fctx.moveTo(px,py)}
+    fctx.closePath();fctx.stroke()}
+  fctx.restore();
+}
+function drawCyberHUD(x,y,R,t){
+  fctx.save();fctx.translate(x,y);fctx.strokeStyle="#22d3ee";fctx.shadowColor="#22d3ee";fctx.shadowBlur=16;fctx.lineWidth=2;
+  const c=R*0.9,L=R*0.34;
+  [[-1,-1],[1,-1],[-1,1],[1,1]].forEach(([sx,sy])=>{fctx.beginPath();
+    fctx.moveTo(sx*c,sy*c-sy*L);fctx.lineTo(sx*c,sy*c);fctx.lineTo(sx*c-sx*L,sy*c);fctx.stroke()});
+  fctx.save();fctx.rotate(t*1.4);fctx.setLineDash([8,8]);fctx.beginPath();fctx.arc(0,0,R*0.62,0,Math.PI*2);fctx.stroke();fctx.restore();
+  fctx.fillStyle="#a5f3fc";fctx.font="700 11px ui-monospace,monospace";fctx.textAlign="center";
+  fctx.fillText("CTH TARGET LOCK",0,-R-10);fctx.restore();
+}
+const GESTURE_STYLE={open:{c:"#f59e0b",label:"✋ OPEN PALM — PORTAL POWER"},fist:{c:"#ef4444",label:"✊ FIST — FIRE BURST"},
+  point:{c:"#22d3ee",label:"☝️ POINT — ENERGY BEAM"},peace:{c:"#e879f9",label:"✌️ PEACE — MYSTIC SEAL"},hand:{c:"#34d399",label:"🖐️ HAND TRACKED"}};
+function classifyGesture(lm){
+  const ext=(tip,pip)=>lm[tip].y<lm[pip].y-0.02;
+  const idx=ext(8,6),mid=ext(12,10),ring=ext(16,14),pinky=ext(20,18);
+  const n=[idx,mid,ring,pinky].filter(Boolean).length;
+  if(n>=4)return"open"; if(n===0)return"fist";
+  if(idx&&!mid&&!ring&&!pinky)return"point";
+  if(idx&&mid&&!ring&&!pinky)return"peace";
+  return"hand";
+}
+function fxLoop(){
+  requestAnimationFrame(fxLoop);
+  fxT+=0.016;
+  if(fx.width<4)sizeFx();
+  fctx.clearRect(0,0,fx.width,fx.height);
+  if(fxMode==="off"||!gestureOn)return;
+  let portals=[];
+  handsFound.forEach(h=>{
+    const lm=h.landmarks,palm=lm[9];
+    let x=palm.x*fx.width; if(mirror)x=fx.width-x;
+    const y=palm.y*fx.height;
+    const d=Math.hypot(lm[0].x-lm[9].x,lm[0].y-lm[9].y);
+    const R=Math.max(46,Math.min(190,d*fx.width*1.15));
+    portals.push({x,y,R,gesture:h.gesture});
+  });
+  if(!portals.length&&touchPortal)portals=[touchPortal];
+  if(!portals.length&&demoMode)portals=[{x:fx.width/2+Math.sin(fxT*0.9)*fx.width*0.18,y:fx.height*0.42+Math.cos(fxT*1.2)*30,R:Math.min(fx.width,fx.height)*0.24,gesture:"open"}];
+  portals.forEach(pt=>{
+    const st=GESTURE_STYLE[pt.gesture]||GESTURE_STYLE.hand;
+    if(fxMode==="horror"){drawHorror(pt.x,pt.y,pt.R,fxT);drawMagicCircle(pt.x,pt.y,pt.R*0.8,"#dc2626",fxT,pt.gesture)}
+    else if(fxMode==="cyber"){drawCyberHUD(pt.x,pt.y,pt.R,fxT);drawMagicCircle(pt.x,pt.y,pt.R*0.66,"#22d3ee",fxT,pt.gesture)}
+    else drawMagicCircle(pt.x,pt.y,pt.R,st.c,fxT,pt.gesture);
+    if(Math.random()<0.55)spawnSparks(pt.x+(Math.random()-0.5)*pt.R,pt.y+(Math.random()-0.5)*pt.R,
+      fxMode==="horror"?"#f87171":st.c,2,pt.gesture==="fist"?1.9:1);
+  });
+  if(portals.length===2){ // energy beam between two hands
+    const[a,b]=portals;fctx.save();fctx.strokeStyle="rgba(245,158,11,.85)";fctx.lineWidth=3;
+    fctx.shadowColor="#f59e0b";fctx.shadowBlur=18;fctx.beginPath();fctx.moveTo(a.x,a.y);
+    const mx=(a.x+b.x)/2+(Math.random()-0.5)*36,my=(a.y+b.y)/2+(Math.random()-0.5)*36;
+    fctx.quadraticCurveTo(mx,my,b.x,b.y);fctx.stroke();fctx.restore();
+  }
+  sparks=sparks.filter(sp=>sp.life>0);
+  sparks.forEach(sp=>{sp.x+=sp.vx;sp.y+=sp.vy;sp.vy+=0.03;sp.life-=0.022;
+    fctx.save();fctx.globalAlpha=Math.max(0,sp.life);fctx.fillStyle=sp.color;
+    fctx.shadowColor=sp.color;fctx.shadowBlur=10;
+    fctx.beginPath();fctx.arc(sp.x,sp.y,sp.r,0,Math.PI*2);fctx.fill();fctx.restore()});
+  if(fxMode==="horror"){ // scary pulse vignette + occasional glitch slice
+    const a=0.16+0.12*Math.sin(fxT*3.2);
+    const g=fctx.createRadialGradient(fx.width/2,fx.height/2,fx.height*0.32,fx.width/2,fx.height/2,fx.height*0.85);
+    g.addColorStop(0,"transparent");g.addColorStop(1,"rgba(120,0,0,"+a.toFixed(3)+")");
+    fctx.fillStyle=g;fctx.fillRect(0,0,fx.width,fx.height);
+    if(Math.random()<0.05){const gy=Math.random()*fx.height;
+      fctx.fillStyle="rgba(220,38,38,.22)";fctx.fillRect(0,gy,fx.width,3+Math.random()*7)}
+  }
+}
+requestAnimationFrame(fxLoop);
+/* touch fallback portal (also works if hand model cannot load) */
+$("screen").addEventListener("pointerdown",e=>{
+  if(!gestureOn||e.target.closest("button")||e.target.closest("#sheet")||e.target.closest("#startCard"))return;
+  const r=$("screen").getBoundingClientRect();
+  touchPortal={x:e.clientX-r.left,y:e.clientY-r.top,R:110,gesture:"open"};
+  spawnSparks(touchPortal.x,touchPortal.y,"#f59e0b",26,1.6);
+});
+$("screen").addEventListener("pointermove",e=>{
+  if(!touchPortal||!gestureOn)return;
+  const r=$("screen").getBoundingClientRect();
+  touchPortal.x=e.clientX-r.left;touchPortal.y=e.clientY-r.top;
+});
+addEventListener("pointerup",()=>{setTimeout(()=>touchPortal=null,900)});
+/* ---- MediaPipe Hands (on-device, lazy CDN) ---- */
+let handsModel=null,handsBusy=false,handsTimer=null;
+function loadScript(src){return new Promise((res,rej)=>{const sc=document.createElement("script");
+  sc.src=src;sc.onload=res;sc.onerror=()=>rej(new Error(src));document.head.appendChild(sc)})}
+async function initHands(){
+  if(handsModel)return true;
+  try{
+    if(!window.Hands)await loadScript("https://cdn.jsdelivr.net/npm/@mediapipe/hands/hands.js");
+    handsModel=new window.Hands({locateFile:f=>"https://cdn.jsdelivr.net/npm/@mediapipe/hands/"+f});
+    handsModel.setOptions({maxNumHands:2,modelComplexity:0,minDetectionConfidence:0.55,minTrackingConfidence:0.5});
+    handsModel.onResults(r=>{
+      handsFound=(r.multiHandLandmarks||[]).map(lm=>({landmarks:lm,gesture:classifyGesture(lm)}));
+      const tag=$("gestureTag");
+      if(handsFound.length){const st=GESTURE_STYLE[handsFound[0].gesture];
+        tag.textContent=st.label+(handsFound.length===2?" ×2 HANDS":"");tag.classList.add("on")}
+      else if(gestureOn){tag.textContent="✋ ক্যামেরার সামনে হাত দেখাও";tag.classList.add("on")}
+    });
+    return true;
+  }catch(e){handsModel=null;return false}
+}
+function handsLoopTick(){
+  if(!gestureOn||!handsModel||handsBusy||demoMode||!stream||cam.readyState<2)return;
+  handsBusy=true;
+  handsModel.send({image:cam}).catch(()=>{}).finally(()=>{handsBusy=false});
+}
+async function setGesture(on){
+  gestureOn=on;$("gestureBtn").classList.toggle("on",on);refreshCode();
+  $("gestureTag").classList.toggle("on",on);
+  if(on){
+    showToast("সুপার পাওয়ার চালু হচ্ছে… হাত দেখাও ✋");
+    const ok=await initHands();
+    if(ok){clearInterval(handsTimer);handsTimer=setInterval(handsLoopTick,110);
+      showToast("পাওয়ার রেডি 🌀 হাত খুললে পোর্টাল, মুঠো করলে ফায়ার!")}
+    else showToast("হাত-মডেল লোড হয়নি (ইন্টারনেট লাগবে) — স্ক্রিনে টাচ করলেই পোর্টাল আসবে");
+  }else{handsFound=[];clearInterval(handsTimer);showToast("সুপার পাওয়ার বন্ধ")}
+}
+$("gestureBtn").addEventListener("click",()=>setGesture(!gestureOn));
+/* ---- Face AI: age + emotion estimate + wellness indicators ---- */
+let faceModelReady=false,faceTimer=null,faceBusy=false,ageSmooth=null;
+const EMO_BN={happy:"খুশি 😊",sad:"মন খারাপ 😔",angry:"রাগী 😠",fearful:"ভীত 😨",disgusted:"বিরক্ত 🤢",surprised:"অবাক 😲",neutral:"শান্ত 🙂"};
+async function initFace(){
+  if(faceModelReady)return true;
+  try{
+    if(!window.faceapi)await loadScript("https://cdn.jsdelivr.net/npm/@vladmandic/face-api/dist/face-api.js");
+    const base="https://cdn.jsdelivr.net/npm/@vladmandic/face-api/model/";
+    await Promise.all([
+      faceapi.nets.tinyFaceDetector.loadFromUri(base),
+      faceapi.nets.faceExpressionNet.loadFromUri(base),
+      faceapi.nets.ageGenderNet.loadFromUri(base)]);
+    faceModelReady=true;return true;
+  }catch(e){return false}
+}
+function frameBrightness(){
+  try{const cv=document.createElement("canvas");cv.width=32;cv.height=32;
+    const c=cv.getContext("2d");c.drawImage(cam,0,0,32,32);
+    const d=c.getImageData(0,0,32,32).data;let sum=0;
+    for(let i=0;i<d.length;i+=4)sum+=0.299*d[i]+0.587*d[i+1]+0.114*d[i+2];
+    return Math.round(sum/(d.length/4)/255*100)}catch(e){return null}
+}
+async function faceTick(){
+  if(!faceOn||faceBusy)return;
+  const body=$("faceBody");
+  if(demoMode){body.innerHTML="ডেমো মোডে ফেস AI চলবে না — আসল ক্যামেরা চালু করো।";return}
+  if(!stream||cam.readyState<2){body.innerHTML="ক্যামেরা চালু করলেই ফেস অ্যানালাইসিস শুরু হবে।";return}
+  faceBusy=true;
+  try{
+    const det=await faceapi.detectSingleFace(cam,new faceapi.TinyFaceDetectorOptions({inputSize:224,scoreThreshold:0.45}))
+      .withFaceExpressions().withAgeAndGender();
+    const bright=frameBrightness();
+    if(!det){body.innerHTML="ফেস পাওয়া যাচ্ছে না — ক্যামেরার দিকে তাকাও, আলো বাড়াও।"+
+      (bright!==null?"<br>আলো: <b>"+bright+"%</b>":"");ageSmooth=null;return}
+    ageSmooth=ageSmooth===null?det.age:ageSmooth*0.65+det.age*0.35;
+    const emo=Object.entries(det.expressions).sort((a,b)=>b[1]-a[1])[0];
+    const happy=det.expressions.happy||0,neutral=det.expressions.neutral||0;
+    const tired=Math.max(det.expressions.sad||0,det.expressions.angry||0);
+    const energy=Math.max(5,Math.min(98,Math.round(45+happy*45+neutral*18-tired*35+(bright? (bright-45)*0.25:0))));
+    const moodNote=happy>0.45?"মুড ভালো আছে, এনার্জি ঠিকঠাক 💪":
+      tired>0.4?"একটু ক্লান্ত/চাপে মনে হচ্ছে — পানি খাও, ৫ মিনিট বিশ্রাম নাও 💧":
+      "মুড শান্ত আছে 🙂";
+    body.innerHTML=
+      "বয়স (অনুমান): <span class='big'>~"+Math.round(ageSmooth)+"</span> বছর<br>"+
+      "অনুভূতি: <b>"+(EMO_BN[emo[0]]||emo[0])+"</b> ("+Math.round(emo[1]*100)+"%)<br>"+
+      "এনার্জি ইঙ্গিত: <b>"+energy+"%</b> · আলো: <b>"+(bright===null?"—":bright+"%")+"</b><br>"+moodNote;
+  }catch(e){body.innerHTML="ফেস AI সাময়িক সমস্যা — আবার চেষ্টা হচ্ছে…"}
+  finally{faceBusy=false}
+}
+async function setFace(on){
+  faceOn=on;$("faceBtn").classList.toggle("on",on);
+  $("facePanel").classList.toggle("on",on);refreshCode();
+  if(on){
+    $("faceBody").innerHTML="AI মডেল লোড হচ্ছে… (প্রথমবার ইন্টারনেট লাগবে)";
+    const ok=await initFace();
+    if(ok){showToast("ফেস AI চালু 🧠 ক্যামেরার দিকে তাকাও");faceTick();
+      clearInterval(faceTimer);faceTimer=setInterval(faceTick,1100)}
+    else $("faceBody").innerHTML="AI মডেল লোড হয়নি — ইন্টারনেট চালু করে আবার ফেস AI চাপো।";
+  }else{clearInterval(faceTimer);showToast("ফেস AI বন্ধ")}
+}
+$("faceBtn").addEventListener("click",()=>setFace(!faceOn));
+/* ---- photo / video mode ---- */
+function applyMode(){
+  $("modeLbl").textContent=captureMode==="video"?"ভিডিও মোড":"ফটো মোড";
+  $("modeBtn").classList.toggle("on",captureMode==="video");
+  $("shutter").style.background=captureMode==="video"
+    ?"radial-gradient(circle at 50% 40%,#fb7185,#e11d48)"
+    :"radial-gradient(circle at 50% 40%,#fff,#cbd5e1)";
+  saveSettings();refreshCode();
+}
+$("modeBtn").addEventListener("click",()=>{
+  captureMode=captureMode==="photo"?"video":"photo";applyMode();
+  showToast(captureMode==="video"?"ভিডিও মোড 🎬 বড় বাটন চাপলেই রেকর্ড":"ফটো মোড 📸 বড় বাটন চাপলেই ফটো");
+});
+applyMode();
+/* ---- settings chips: resolution + fx ---- */
+function markChips(id,attr,val){document.querySelectorAll("#"+id+" .chip").forEach(c=>
+  c.classList.toggle("on",String(c.dataset[attr])===String(val)))}
+markChips("resChips","res",resChoice);markChips("fxChips","fx",fxMode);
+markChips("filterChips","f",filterName);
+$("resChips").addEventListener("click",async e=>{
+  const btn=e.target.closest("[data-res]");if(!btn)return;
+  resChoice=+btn.dataset.res;markChips("resChips","res",resChoice);
+  saveSettings();refreshCode();
+  showToast("রেজুলেশন: "+btn.textContent+(stream?" — ক্যামেরা রিস্টার্ট হচ্ছে":""));
+  if(stream)await startCamera();
+});
+$("fxChips").addEventListener("click",e=>{
+  const btn=e.target.closest("[data-fx]");if(!btn)return;
+  fxMode=btn.dataset.fx;markChips("fxChips","fx",fxMode);
+  saveSettings();refreshCode();showToast("ইফেক্ট: "+btn.textContent);
+  if(fxMode!=="off"&&!gestureOn)setGesture(true);
+});
+/* ---- in-app update (GitHub Releases) ---- */
+let updateUrl=null;
+function verCmp(a,b){const pa=a.split(".").map(Number),pb=b.split(".").map(Number);
+  for(let i=0;i<3;i++){if((pa[i]||0)!==(pb[i]||0))return(pa[i]||0)-(pb[i]||0)}return 0}
+async function checkUpdate(manual){
+  try{
+    const r=await fetch("https://api.github.com/repos/mehebubhasanshimul/cth-live-camera-monitor/releases/latest",
+      {headers:{Accept:"application/vnd.github+json"}});
+    if(!r.ok)throw new Error(r.status);
+    const rel=await r.json();
+    const latest=String(rel.tag_name||"").replace(/^v/i,"");
+    const asset=(rel.assets||[]).find(a=>/\.apk$/i.test(a.name));
+    if(latest&&verCmp(latest,APP_VERSION)>0&&asset){
+      updateUrl=asset.browser_download_url;
+      $("updateVer").textContent="v"+latest;
+      $("updateNotes").textContent=(rel.body||"নতুন ফিচার ও ফিক্স এসেছে।").slice(0,900);
+      $("updateModal").classList.add("on");
+    }else if(manual)showToast("তুমি সর্বশেষ ভার্সনেই আছো ✅ v"+APP_VERSION);
+  }catch(e){if(manual)showToast("আপডেট চেক হয়নি — ইন্টারনেট দেখে আবার চেষ্টা করো")}
+}
+$("updateCheckBtn").addEventListener("click",()=>checkUpdate(true));
+$("updateLaterBtn").addEventListener("click",()=>$("updateModal").classList.remove("on"));
+$("updateNowBtn").addEventListener("click",()=>{
+  if(!updateUrl)return;
+  $("updateModal").classList.remove("on");
+  if(window.AndroidBridge&&AndroidBridge.downloadInstall){
+    showToast("আপডেট ডাউনলোড হচ্ছে… শেষ হলে Install চাপো");
+    try{AndroidBridge.downloadInstall(updateUrl)}catch(e){window.open(updateUrl,"_blank")}
+  }else window.open(updateUrl,"_blank");
+});
+setTimeout(()=>checkUpdate(false),3500);
+
 /* deep-link: ?demo=1 opens demo mode (used for screenshots / preview) */
-const _q=new URLSearchParams(location.search);if(_q.get("demo")==="1")startDemo();else if(_q.get("autostart")==="1")startCamera();
+const _q=new URLSearchParams(location.search);if(_q.get("demo")==="1"){startDemo();if(_q.get("gesture")==="1")setGesture(true);if(_q.get("face")==="1")setFace(true)}else if(_q.get("autostart")==="1")startCamera();
 </script>
 </body>
 </html>

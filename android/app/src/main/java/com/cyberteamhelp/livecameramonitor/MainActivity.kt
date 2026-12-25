@@ -96,6 +96,84 @@ class MainActivity : Activity() {
         }
 
         @JavascriptInterface
+        fun appVersion(): String = try {
+            @Suppress("DEPRECATION")
+            packageManager.getPackageInfo(packageName, 0).versionName ?: "2.0.0"
+        } catch (_: Exception) { "2.0.0" }
+
+        /** In-app update: download the release APK and open the system installer.
+         *  Same package + stable signing key => in-place update, no uninstall. */
+        @JavascriptInterface
+        fun downloadInstall(url: String) {
+            if (!url.startsWith("https://github.com/mehebubhasanshimul/cth-live-camera-monitor/")) return
+            Thread {
+                try {
+                    if (Build.VERSION.SDK_INT >= 26 &&
+                        !packageManager.canRequestPackageInstalls()
+                    ) {
+                        runOnUiThread {
+                            Toast.makeText(
+                                this@MainActivity,
+                                "আগে 'Install unknown apps' Allow করো, তারপর আবার আপডেট চাপো",
+                                Toast.LENGTH_LONG
+                            ).show()
+                            try {
+                                startActivity(
+                                    Intent(
+                                        android.provider.Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES,
+                                        Uri.parse("package:$packageName")
+                                    )
+                                )
+                            } catch (_: Exception) { }
+                        }
+                        return@Thread
+                    }
+                    val dir = java.io.File(cacheDir, "updates").apply { mkdirs() }
+                    val apk = java.io.File(dir, "app-debug.apk")
+                    var conn = java.net.URL(url).openConnection() as java.net.HttpURLConnection
+                    conn.instanceFollowRedirects = true
+                    conn.connectTimeout = 20000
+                    conn.readTimeout = 60000
+                    conn.inputStream.use { input ->
+                        apk.outputStream().use { output -> input.copyTo(output) }
+                    }
+                    if (apk.length() < 10000) throw Exception("ডাউনলোড অসম্পূর্ণ")
+                    val uri = androidx.core.content.FileProvider.getUriForFile(
+                        this@MainActivity,
+                        "com.cyberteamhelp.livecameramonitor.fileprovider",
+                        apk
+                    )
+                    runOnUiThread {
+                        try {
+                            val i = Intent(Intent.ACTION_VIEW).apply {
+                                setDataAndType(uri, "application/vnd.android.package-archive")
+                                addFlags(
+                                    Intent.FLAG_GRANT_READ_URI_PERMISSION or
+                                        Intent.FLAG_ACTIVITY_NEW_TASK
+                                )
+                            }
+                            startActivity(i)
+                        } catch (e: Exception) {
+                            Toast.makeText(
+                                this@MainActivity,
+                                "Install খোলা যায়নি: " + e.message,
+                                Toast.LENGTH_LONG
+                            ).show()
+                        }
+                    }
+                } catch (e: Exception) {
+                    runOnUiThread {
+                        Toast.makeText(
+                            this@MainActivity,
+                            "আপডেট ডাউনলোড হয়নি: " + e.message,
+                            Toast.LENGTH_LONG
+                        ).show()
+                    }
+                }
+            }.start()
+        }
+
+        @JavascriptInterface
         fun requestCamera() {
             runOnUiThread {
                 try {
