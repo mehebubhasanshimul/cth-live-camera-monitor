@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="theme-color" content="#05070f">
-<meta name="description" content="SUPER POWER CAMERA v2.3.0 — হাই-রেজ লাইভ ক্যামেরা, আঙুলের ম্যাজিক প্যাটার্ন, ফেস অ্যানালাইসিস, ফিউচারিস্টিক ফিল্টার, কোডিং ওভারলে। MEHEBUB HASAN SHIMUL · CYBER TEAM HELP">
-<title>SUPER POWER CAMERA v2.3.0</title>
+<meta name="description" content="SUPER POWER CAMERA v2.4.0 — হাই-রেজ লাইভ ক্যামেরা, আঙুলের ম্যাজিক প্যাটার্ন, ফেস অ্যানালাইসিস, ফিউচারিস্টিক ফিল্টার, কোডিং ওভারলে। MEHEBUB HASAN SHIMUL · CYBER TEAM HELP">
+<title>SUPER POWER CAMERA v2.4.0</title>
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <style>
@@ -145,6 +145,28 @@ body[data-view="action"] #topbar{background:linear-gradient(rgba(0,0,0,.75),tran
 #horizon.on{display:block}
 #vcamPanel{position:absolute;left:12px;right:12px;top:118px;z-index:8;display:none;background:linear-gradient(145deg,rgba(255,255,255,.14),rgba(8,12,28,.78));backdrop-filter:blur(18px);border:1px solid rgba(255,255,255,.3);border-radius:20px;padding:16px;font-size:13px;line-height:1.7;max-height:62%;overflow:auto}
 #vcamPanel.on{display:block}#vcamPanel h3{margin:0 0 8px}
+
+/* v2.4.0 thermal + satellite + telemetry */
+#thermalCanvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:3;display:none}
+#thermalTag{position:absolute;left:50%;top:86px;transform:translateX(-50%);z-index:5;display:none;padding:6px 14px;border-radius:999px;background:rgba(40,8,2,.78);border:1px solid #fb923c;color:#fed7aa;font-weight:900;font-size:11.5px;letter-spacing:.04em;white-space:nowrap}
+#thermalTag.on{display:block}
+#telemetry{position:absolute;left:50%;top:118px;transform:translateX(-50%);z-index:4;display:none;gap:6px;flex-wrap:wrap;justify-content:center;max-width:96vw;pointer-events:none}
+#telemetry.on{display:flex}
+#telemetry span{padding:4px 10px;border-radius:999px;background:rgba(4,10,24,.72);border:1px solid var(--line);font-size:10.5px;font-weight:800;letter-spacing:.05em;backdrop-filter:blur(8px)}
+#telemetry b{color:var(--cyan)}
+body.clean #thermalTag,body.clean #telemetry{opacity:0}
+#satPanel{position:absolute;left:10px;right:10px;top:64px;bottom:112px;z-index:8;display:none;overflow:auto;border-radius:20px;padding:14px;background:linear-gradient(160deg,rgba(10,20,50,.88),rgba(4,8,24,.92));backdrop-filter:blur(18px) saturate(150%);border:1px solid rgba(103,232,249,.45);box-shadow:0 24px 60px rgba(0,0,0,.6)}
+#satPanel.on{display:block}
+#satPanel h3{margin:0;font-size:16px;letter-spacing:.04em;background:linear-gradient(90deg,#22d3ee,#818cf8,#e879f9);-webkit-background-clip:text;background-clip:text;color:transparent}
+#satMap{width:100%;border-radius:14px;border:1px solid var(--line);background:radial-gradient(120% 100% at 50% 0%,#0a1a3d,#040918);display:block;margin-top:10px}
+.satGrid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.satCard{border:1px solid rgba(148,197,255,.25);border-radius:14px;padding:9px 11px;background:rgba(255,255,255,.05);font-size:11.5px;line-height:1.65}
+.satCard b{color:var(--cyan);font-size:13px}
+.satCard .lbl{color:var(--mut);font-size:10px;letter-spacing:.1em;font-weight:800}
+#satPanel img.satImg{width:100%;border-radius:14px;border:1px solid var(--line);display:block;margin-top:8px}
+#satPanel .src{font-size:10.5px;color:var(--mut);line-height:1.6;margin-top:8px}
+#satPanel .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+#satPanel .row .chip{flex:1}
 @media (prefers-reduced-motion:reduce){.brand,.card h1 span{animation:none}}{#frame,#demo{animation:none}}
 </style>
 </head>
@@ -153,7 +175,7 @@ body[data-view="action"] #topbar{background:linear-gradient(rgba(0,0,0,.75),tran
  <div id="frame"><div id="screen">
   <div id="demo"></div>
   <video id="cam" autoplay playsinline muted></video>
-  <div id="grid"></div><div id="horizon"></div><div id="scanOverlay"></div><canvas id="motionCanvas"></canvas><canvas id="fx"></canvas><div id="vignette"></div><div id="flash"></div>
+  <div id="grid"></div><div id="horizon"></div><div id="scanOverlay"></div><canvas id="motionCanvas"></canvas><canvas id="thermalCanvas"></canvas><canvas id="fx"></canvas><div id="vignette"></div><div id="flash"></div>
 
   <div id="topbar">
     <div class="brand">SUPER POWER CAMERA<small>MEHEBUB HASAN SHIMUL · CYBER TEAM HELP</small>
@@ -170,11 +192,37 @@ body[data-view="action"] #topbar{background:linear-gradient(rgba(0,0,0,.75),tran
 3. <b>Live/Stream:</b> স্ক্রিন রেকর্ডার বা OBS-এ এই স্ক্রিন ক্যাপচার করে সোর্স হিসেবে দাও।</p>
 <button class="bigBtn" id="vcamClose">বুঝেছি, বন্ধ করো</button></div>
 <div id="gestureTag">✋ হাত দেখাও</div>
+  <div id="thermalTag">🌡️ THERMAL SIMULATION — আসল থার্মাল সেন্সর নয়, তাপ মাপে না</div>
+  <div id="telemetry"><span>⚡ FPS <b id="telFps">—</b></span><span>🔋 <b id="telBat">—</b></span><span>📶 <b id="telNet">—</b></span><span>🧭 <b id="telCompass">—</b></span><span>🛰️ UTC <b id="telUtc">—</b></span></div>
   <div id="wifiPanel"><b>📶 WiFi Signal</b><br><span id="wifiBars">▂▄▆█</span> <b id="wifiDbm">—</b><div id="wifiInfo">খুঁজছি…</div></div>
   <div id="motionPanel"><b>🏃 Human Movement</b><div id="motionInfo">মুভমেন্ট খুঁজছি…</div></div>
   <div id="airPanel"><div id="airText">_</div><div id="airHint">☝️ আঙুল/টাচ দিয়ে অক্ষরে ধরো — পিঞ্চ বা ০.৭ সেকেন্ড ধরলেই টাইপ হবে</div><div id="airSuggest" class="chips"></div><div id="airKeys"></div></div>
   <div id="facePanel"><h4>🧠 AI ফেস অ্যানালাইসিস</h4><div id="faceBody">ফেস খুঁজছি…</div>
     <div class="disc">বয়স/অনুভূতি AI অনুমান মাত্র, ভুল হতে পারে। সুস্থ/অসুস্থ নির্ণয় (মেডিকেল ডায়াগনসিস) এটা করে না — শুধু আলো, মুড আর এনার্জির ইঙ্গিত দেয়। শরীর খারাপ লাগলে ডাক্তার দেখাও। সব হিসাব ফোনেই হয়, ছবি আপলোড হয় না।</div></div>
+  <div id="satPanel" aria-label="স্যাটেলাইট স্ক্রিন">
+    <h3>🛰️ SATELLITE LIVE — আসল ওপেন ডাটা</h3>
+    <div style="font-size:11px;color:var(--mut);margin-top:2px">ISS লাইভ পজিশন · গ্রাউন্ড ট্র্যাক · পরের পাস · আবহাওয়া স্যাটেলাইট ছবি <span id="satAge" style="color:var(--amber);font-weight:800"></span></div>
+    <canvas id="satMap" width="720" height="360"></canvas>
+    <div class="satGrid">
+      <div class="satCard"><span class="lbl">🛰️ ISS POSITION</span><br><b id="satPos">লোড হচ্ছে…</b><br><span id="satVis"></span></div>
+      <div class="satCard"><span class="lbl">🚀 ALTITUDE / SPEED</span><br><b id="satAlt">—</b><br><span id="satFoot"></span></div>
+      <div class="satCard"><span class="lbl">📍 তোমার থেকে দূরত্ব</span><br><b id="satDist">—</b><br><span id="satLocLbl">ঢাকা (ডিফল্ট)</span></div>
+      <div class="satCard"><span class="lbl">👀 পরের কাছের পাস</span><br><b id="satPass">হিসাব হচ্ছে…</b><br><span id="satPassInfo"></span></div>
+    </div>
+    <div class="row">
+      <button class="chip" id="satLocBtn">📍 আমার লোকেশন ব্যবহার করো</button>
+      <button class="chip" id="satRefreshBtn">🔄 রিফ্রেশ</button>
+      <button class="chip" id="satCloseBtn">✕ বন্ধ করো</button>
+    </div>
+    <div class="satCard" style="margin-top:10px"><span class="lbl">📡 ISS TLE (ORBITAL DATA)</span><div id="satTle" style="font-family:ui-monospace,monospace;font-size:10px;word-break:break-all">লোড হচ্ছে…</div></div>
+    <div style="margin-top:12px;font-weight:900;font-size:13px">🌏 আবহাওয়া স্যাটেলাইট — Himawari (JMA, জাপান)</div>
+    <img class="satImg" id="himawariImg" alt="Himawari আবহাওয়া স্যাটেলাইটের সর্বশেষ পূর্ণ-ডিস্ক ছবি">
+    <div class="src">এশিয়া-প্রশান্ত মহাসাগর অঞ্চলের সর্বশেষ উপলব্ধ পূর্ণ-ডিস্ক ছবি (বাংলাদেশ এই ডিস্কের মধ্যেই পড়ে)। ছবি: Japan Meteorological Agency (JMA) Himawari।</div>
+    <div style="margin-top:12px;font-weight:900;font-size:13px">🚀 NASA — ISS থেকে তোলা পৃথিবী</div>
+    <img class="satImg" id="nasaImg" alt="NASA ISS থেকে তোলা পৃথিবীর ছবি">
+    <div class="src" id="nasaCap">NASA Image Library থেকে লোড হচ্ছে…</div>
+    <div class="src">ডাটা সোর্স (ফ্রি, key লাগে না): ISS পজিশন wheretheiss.at · TLE tle.ivanstanojevic.me (CelesTrak ডাটা) · ছবি JMA Himawari + NASA। মানচিত্র স্কিম্যাটিক। অফলাইনে শেষ ক্যাশ করা ডাটা সময়সহ দেখাবে। লোকেশন শুধু তুমি বাটন চাপলেই নেওয়া হয়, কোথাও পাঠানো/সেভ হয় না।</div>
+  </div>
   <div id="recTime"><i></i><span id="recClock">00:00</span></div>
 
   <div id="codePanel">
@@ -185,13 +233,13 @@ body[data-view="action"] #topbar{background:linear-gradient(rgba(0,0,0,.75),tran
   <div id="startCard">
     <div class="card">
       <svg class="logo" viewBox="0 0 108 108" aria-hidden="true"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#22d3ee"/><stop offset=".55" stop-color="#818cf8"/><stop offset="1" stop-color="#e879f9"/></linearGradient></defs><rect x="4" y="4" width="100" height="100" rx="24" fill="#070b24" stroke="url(#lg)" stroke-width="4"/><circle cx="54" cy="54" r="24" fill="none" stroke="url(#lg)" stroke-width="5"/><circle cx="54" cy="54" r="11" fill="#0ea5e9"/><circle cx="59" cy="49" r="4" fill="#e0f2fe"/><circle cx="86" cy="24" r="5" fill="#fb7185"/></svg>
-      <h1>CTH <span>Live Camera</span> Monitor</h1>
+      <h1>SUPER <span>POWER</span> CAMERA</h1>
       <p>ফোনটাই এখন মাথা-নষ্ট ক্যামেরা — হাই-রেজ লাইভ মনিটর, আঙুলের ডগা থেকে ম্যাজিক প্যাটার্ন সুপার পাওয়ার, ফেস অ্যানালাইসিস, ভয়ংকর ফিউচারিস্টিক ফিল্টার আর কোডিং ওভারলে।</p>
       <button class="bigBtn" id="startBtn">📷 ক্যামেরা চালু করো</button>
       <button class="ghostBtn" id="demoBtn">ক্যামেরা ছাড়া ডেমো মোড দেখো</button>
       <div id="errBox" role="alert"></div>
-      <div class="feat"><span>4K-Ready Camera</span><span>✋ Finger Magic</span><span>44 Filters</span><span>Pro Presets</span><span>🧠 Face AI</span><span>🌙 Night Vision</span><span>🩻 X-Ray Sim</span><span>📶 WiFi</span><span>🏃 Motion</span><span>⌨️ Air Typing</span><span>📴 Offline</span><span>RGB Frame</span><span>Live Coding</span><span>Photo + Video</span><span>In-App Update</span></div>
-      <p style="margin:14px 0 0;font-size:11px">MEHEBUB HASAN SHIMUL · CYBER TEAM HELP · v2.3.0<br>ক্যামেরা শুধু তোমার ফোনেই চলে — কোথাও আপলোড হয় না।</p>
+      <div class="feat"><span>4K-Ready Camera</span><span>✋ Finger Magic</span><span>44 Filters</span><span>Pro Presets</span><span>🧠 Face AI</span><span>🌙 Night Vision</span><span>🩻 X-Ray Sim</span><span>📶 WiFi</span><span>🏃 Motion</span><span>⌨️ Air Typing</span><span>🌡️ Thermal Sim</span><span>🛰️ Satellite Live</span><span>📴 Offline</span><span>RGB Frame</span><span>Live Coding</span><span>Photo + Video</span><span>In-App Update</span></div>
+      <p style="margin:14px 0 0;font-size:11px">MEHEBUB HASAN SHIMUL · CYBER TEAM HELP · v2.4.0<br>ক্যামেরা শুধু তোমার ফোনেই চলে — কোথাও আপলোড হয় না।</p>
     </div>
   </div>
 
@@ -257,8 +305,19 @@ body[data-view="action"] #topbar{background:linear-gradient(rgba(0,0,0,.75),tran
       <button class="chip" data-smart="motion">🏃 Human Movement</button>
       <button class="chip" data-smart="air">⌨️ Air Typing</button>
       <button class="chip" data-smart="xray">🩻 X-Ray Sim</button>
+      <button class="chip" data-smart="thermal">🌡️ Thermal Sim</button>
+      <button class="chip" data-smart="satellite">🛰️ Satellite Live</button>
+      <button class="chip" data-smart="telemetry">📟 Telemetry HUD</button>
       <button class="chip" data-smart="offline">📴 Offline Cache</button>
     </div>
+    <h3 style="margin-top:14px">🌡️ Thermal Palette (সিমুলেশন)</h3>
+    <div class="chips" id="thermalChips">
+      <button class="chip on" data-thermal="ironbow">🔥 Ironbow</button>
+      <button class="chip" data-thermal="rainbow">🌈 Rainbow</button>
+      <button class="chip" data-thermal="whitehot">⚪ White Hot</button>
+      <button class="chip" data-thermal="blackhot">⚫ Black Hot</button>
+    </div>
+    <p style="font-size:11px;color:var(--mut);line-height:1.6;margin:8px 0 0">Thermal শুধু ভিজ্যুয়াল সিমুলেশন — ফোনে আসল থার্মাল সেন্সর নেই, এটা আসল তাপমাত্রা মাপে না। উজ্জ্বল জায়গা = গরম রঙ, অন্ধকার = ঠান্ডা রঙ।</p>
     <p id="offlineInfo" style="font-size:11px;color:var(--mut);line-height:1.6;margin:8px 0 0">Offline: অ্যাপ শেল ক্যাশ হবে; হাত/ফেস মডেল প্রথমবার ইন্টারনেটে লোড হলে ক্যাশ থেকে চলার চেষ্টা করবে।</p>
     <h3 style="margin-top:14px">🖼️ ফ্রেম রঙ</h3>
     <div class="chips" id="frameChips">
@@ -337,8 +396,8 @@ body[data-view="action"] #topbar{background:linear-gradient(rgba(0,0,0,.75),tran
     </div>
     <p style="font-size:11px;color:var(--mut);line-height:1.6;margin:8px 0 0">Action সেটিংস সফটওয়্যার লুক/ওভারলে — ফোনের হার্ডওয়্যার HDR/স্ট্যাবিলাইজেশন বদলায় না। Timelapse প্রতি ৫ সেকেন্ডে ফটো সেভ করবে।</p>
     <h3 style="margin-top:14px">⚙️ আপডেট</h3>
-    <div class="chips"><button class="chip" id="updateCheckBtn">🔄 আপডেট চেক করো (v2.3.0)</button></div>
-    <p style="font-size:11px;color:var(--mut);line-height:1.6;margin:8px 0 0">নতুন ভার্সন এলে অ্যাপের ভিতরেই পপআপ আসবে — Download চাপলেই আপডেট, আনইনস্টল লাগবে না (v2.3.0 থেকে)।</p>
+    <div class="chips"><button class="chip" id="updateCheckBtn">🔄 আপডেট চেক করো (v2.4.0)</button></div>
+    <p style="font-size:11px;color:var(--mut);line-height:1.6;margin:8px 0 0">নতুন ভার্সন এলে অ্যাপের ভিতরেই পপআপ আসবে — Download চাপলেই আপডেট, আনইনস্টল লাগবে না (v2.0.0 থেকে)।</p>
   </div>
 
   <div id="controls">
@@ -356,6 +415,8 @@ body[data-view="action"] #topbar{background:linear-gradient(rgba(0,0,0,.75),tran
       <button class="ctl" id="wifiBtn" title="WiFi Signal">📶<span>WiFi</span></button>
       <button class="ctl" id="motionBtn" title="Human Movement">🏃<span>মুভমেন্ট</span></button>
       <button class="ctl" id="airBtn" title="Air Typing">⌨️<span>এয়ার টাইপ</span></button>
+      <button class="ctl" id="thermalBtn" title="Thermal Simulation">🌡️<span>থার্মাল</span></button>
+      <button class="ctl" id="satBtn" title="Satellite Live">🛰️<span>স্যাটেলাইট</span></button>
       <button class="ctl" id="maskBtn" title="Live Mask">🎭<span>মাস্ক</span></button>
       <button class="ctl" id="vcamBtn" title="Virtual Camera">🎥<span>ভি-ক্যাম</span></button>
       <button class="ctl" id="setBtn" title="সেটিংস"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2.4"/><circle cx="10" cy="17" r="2.4"/></svg>সেটিংস</button>
@@ -379,10 +440,10 @@ body[data-view="action"] #topbar{background:linear-gradient(rgba(0,0,0,.75),tran
 const $=id=>document.getElementById(id);
 const cam=$("cam"),demo=$("demo"),startCard=$("startCard"),errBox=$("errBox"),toast=$("toast");
 let stream=null,facing="user",mirror=true,demoMode=false,recorder=null,chunks=[],recStart=0,recTimer=null;
-const APP_VERSION="2.2.0";
+const APP_VERSION="2.4.0";
 let filterName="none",resChoice=1080,fxMode="portal",captureMode="photo",perfMode="balanced",frameName="rainbow";
 const PERF={eco:{handsMs:190,particles:0.4,trail:9},balanced:{handsMs:110,particles:1,trail:18},ultra:{handsMs:65,particles:1.9,trail:30}};
-let gestureOn=false,faceOn=false;
+let gestureOn=false,faceOn=false,thermalOn=false,satOn=false;
 try{const _sv=JSON.parse(localStorage.getItem("cth-monitor-v2")||"{}");
   if(_sv.res)resChoice=_sv.res; if(_sv.fx)fxMode=_sv.fx; if(_sv.filter)filterName=_sv.filter;
   if(_sv.mode)captureMode=_sv.mode; if(_sv.perf&&PERF[_sv.perf])perfMode=_sv.perf; if(_sv.frame)frameName=_sv.frame;}catch(e){}
@@ -411,7 +472,8 @@ function buildCode(){
   '  resolution: <span class="str">"'+resLabel+'"</span>, fps: <span class="num">60</span>,',
   '  filter: <span class="str">"'+filterName+'"</span>, mode: <span class="str">"'+captureMode+'"</span>,',
   '  fingerMagic: <span class="str">"'+fxMode+'"</span>, gesture: <span class="kw">'+gestureOn+'</span>,',
-  '  performance: <span class="str">"'+perfMode+'"</span>, pattern: <span class="str">"fingertip-runes"</span>,',
+  '  performance: <span class="str">"'+perfMode+'"</span>, thermalSim: <span class="kw">'+thermalOn+'</span>',
+  '  satellite: <span class="str">"ISS-LIVE"</span>, pattern: <span class="str">"fingertip-runes"</span>',
   '  faceAI: <span class="kw">'+faceOn+'</span>, mirror: <span class="kw">'+mirror+'</span>',
   '});',
   'monitor.<span class="fn">overlay</span>(<span class="str">"MEHEBUB HASAN SHIMUL"</span>);',
@@ -548,6 +610,7 @@ $("shutter").addEventListener("click",()=>{ if(captureMode==="video"){$("recBtn"
     ctx.save();if(mirror){ctx.translate(W,0);ctx.scale(-1,1)}ctx.drawImage(cam,0,0,W,H);ctx.restore();
   }else{showToast("আগে ক্যামেরা চালু করো 📷");return}
   ctx.filter="none";
+  if(thermalOn){try{ctx.drawImage($("thermalCanvas"),0,0,W,H)}catch(e){}}
   try{ctx.drawImage($("fx"),0,0,W,H)}catch(e){}
   // RGB frame + branding baked into the photo
   const fg=ctx.createLinearGradient(0,0,W,H);fg.addColorStop(0,"#22d3ee");fg.addColorStop(.5,"#e879f9");fg.addColorStop(1,"#34d399");
@@ -568,6 +631,7 @@ $("recBtn").addEventListener("click",()=>{
   const draw=()=>{
     ctx.save();ctx.filter=`brightness(${$("bright").value}%) contrast(${$("contrast").value}%) saturate(${$("sat").value}%) ${FILTERS[filterName]}`.trim();
     if(mirror){ctx.translate(W,0);ctx.scale(-1,1)}ctx.drawImage(cam,0,0,W,H);ctx.restore();
+    if(thermalOn){try{ctx.drawImage($("thermalCanvas"),0,0,W,H)}catch(e){}}
     try{ctx.drawImage($("fx"),0,0,W,H)}catch(e){}
     const fg=ctx.createLinearGradient(0,0,W,H);fg.addColorStop(0,"#22d3ee");fg.addColorStop(.5,"#e879f9");fg.addColorStop(1,"#34d399");
     ctx.strokeStyle=fg;ctx.lineWidth=Math.max(8,W*.012);ctx.strokeRect(ctx.lineWidth/2,ctx.lineWidth/2,W-ctx.lineWidth,H-ctx.lineWidth);
@@ -1149,6 +1213,9 @@ $("smartChips").addEventListener("click",e=>{
   else if(m==="air")setAir(!airOn);
   else if(m==="xray"){const on=filterName!=="xray";setFilterByName(on?"xray":"none");b.classList.toggle("on",on);
     showToast(on?"🩻 X-Ray সিমুলেশন — আসল X-ray নয়, শুধু ভিজ্যুয়াল ইফেক্ট":"X-Ray Sim বন্ধ")}
+  else if(m==="thermal")setThermal(!thermalOn);
+  else if(m==="satellite")setSatellite(!satOn);
+  else if(m==="telemetry")setTelemetry(!telemetryOn);
   else if(m==="offline")registerOffline(true);
 });
 /* Offline cache (web/PWA; APK already bundles the app) */
@@ -1276,8 +1343,328 @@ $("actionChips").addEventListener("click",e=>{
   refreshCode();
 });
 
+
+/* ================= v2.4.0 thermal sim + satellite live + telemetry ================= */
+/* Thermal: false-colour SIMULATION from visible-light brightness.
+   The phone has no thermal sensor — this does NOT measure real temperature. */
+let thermalPalette="ironbow",thermalTimer=null;
+const THERMAL_STOPS={
+  ironbow:[[0,0,0],[40,0,80],[120,10,120],[200,40,40],[245,120,10],[255,210,60],[255,255,230]],
+  rainbow:[[10,0,60],[0,60,200],[0,200,220],[40,220,90],[240,230,60],[250,130,20],[240,40,30]],
+  whitehot:[[0,0,0],[70,70,70],[140,140,140],[200,200,200],[255,255,255]],
+  blackhot:[[255,255,255],[200,200,200],[140,140,140],[70,70,70],[0,0,0]]
+};
+function thermalLUT(name){
+  const stops=THERMAL_STOPS[name]||THERMAL_STOPS.ironbow,lut=new Uint8ClampedArray(256*3);
+  for(let i=0;i<256;i++){
+    const t=i/255*(stops.length-1),j=Math.min(stops.length-2,Math.floor(t)),f=t-j;
+    for(let k=0;k<3;k++)lut[i*3+k]=stops[j][k]+(stops[j+1][k]-stops[j][k])*f;
+  }
+  return lut;
+}
+let thermalLut=thermalLUT(thermalPalette);
+const thermalSmall=document.createElement("canvas");
+function thermalTick(){
+  if(!thermalOn)return;
+  const cv=$("thermalCanvas"),r=$("screen").getBoundingClientRect();
+  const W=Math.max(2,Math.round(r.width)),H=Math.max(2,Math.round(r.height));
+  if(cv.width!==W||cv.height!==H){cv.width=W;cv.height=H}
+  const ctx=cv.getContext("2d");
+  const sw=96,sh=Math.max(24,Math.round(96*H/W));
+  thermalSmall.width=sw;thermalSmall.height=sh;
+  const sc=thermalSmall.getContext("2d",{willReadFrequently:true});
+  if(demoMode||!stream||cam.readyState<2){
+    const t=Date.now()/900,g=sc.createLinearGradient(0,0,sw,sh);
+    g.addColorStop(0,"#1a1a2e");g.addColorStop(1,"#0d0d1a");sc.fillStyle=g;sc.fillRect(0,0,sw,sh);
+    [[.5+.22*Math.sin(t),.42,26,255],[.24,.72+.08*Math.cos(t*1.3),15,190],[.8,.3+.06*Math.sin(t*1.7),12,160]].forEach(b=>{
+      const rg=sc.createRadialGradient(b[0]*sw,b[1]*sh,1,b[0]*sw,b[1]*sh,b[2]);
+      rg.addColorStop(0,"rgba(255,255,255,"+(b[3]/255)+")");rg.addColorStop(1,"rgba(255,255,255,0)");
+      sc.fillStyle=rg;sc.fillRect(0,0,sw,sh);
+    });
+  }else{
+    sc.save();if(mirror){sc.translate(sw,0);sc.scale(-1,1)}sc.drawImage(cam,0,0,sw,sh);sc.restore();
+  }
+  let img;try{img=sc.getImageData(0,0,sw,sh)}catch(e){return}
+  const d=img.data;let maxL=-1,minL=999,maxI=0,minI=0;
+  const cI=(Math.floor(sh/2)*sw+Math.floor(sw/2))*4;
+  const centreLum=Math.round(.299*d[cI]+.587*d[cI+1]+.114*d[cI+2]);
+  for(let i=0;i<sw*sh;i++){
+    const lum=Math.round(.299*d[i*4]+.587*d[i*4+1]+.114*d[i*4+2]);
+    d[i*4]=thermalLut[lum*3];d[i*4+1]=thermalLut[lum*3+1];d[i*4+2]=thermalLut[lum*3+2];d[i*4+3]=255;
+    if(lum>maxL){maxL=lum;maxI=i}if(lum<minL){minL=lum;minI=i}
+  }
+  sc.putImageData(img,0,0);
+  ctx.imageSmoothingEnabled=true;ctx.drawImage(thermalSmall,0,0,W,H);
+  const simTemp=l=>Math.round(18+l/255*24);
+  const mark=(idx,color,label)=>{
+    const x=(idx%sw)/sw*W,y=Math.floor(idx/sw)/sh*H;
+    ctx.strokeStyle=color;ctx.lineWidth=2;ctx.shadowColor=color;ctx.shadowBlur=10;
+    ctx.beginPath();ctx.arc(x,y,13,0,Math.PI*2);ctx.stroke();
+    ctx.beginPath();ctx.moveTo(x-19,y);ctx.lineTo(x-7,y);ctx.moveTo(x+7,y);ctx.lineTo(x+19,y);
+    ctx.moveTo(x,y-19);ctx.lineTo(x,y-7);ctx.moveTo(x,y+7);ctx.lineTo(x,y+19);ctx.stroke();
+    ctx.shadowBlur=0;ctx.fillStyle=color;ctx.font="900 12px system-ui";ctx.textAlign="center";
+    ctx.fillText(label,x,Math.max(14,y-22));
+  };
+  mark(maxI,"#fde68a","MAX ~"+simTemp(maxL)+"°C SIM");
+  mark(minI,"#7dd3fc","MIN ~"+simTemp(minL)+"°C SIM");
+  /* centre crosshair */
+  const cx=W/2,cy=H/2;
+  ctx.strokeStyle="rgba(255,255,255,.9)";ctx.lineWidth=1.6;
+  ctx.beginPath();ctx.arc(cx,cy,26,0,Math.PI*2);ctx.stroke();
+  ctx.beginPath();ctx.moveTo(cx-38,cy);ctx.lineTo(cx-14,cy);ctx.moveTo(cx+14,cy);ctx.lineTo(cx+38,cy);
+  ctx.moveTo(cx,cy-38);ctx.lineTo(cx,cy-14);ctx.moveTo(cx,cy+14);ctx.lineTo(cx,cy+38);ctx.stroke();
+  ctx.fillStyle="#fff";ctx.font="900 13px system-ui";ctx.textAlign="center";
+  ctx.fillText("~"+simTemp(centreLum)+"°C SIM",cx,cy+52);
+  ctx.fillStyle="rgba(0,0,0,.55)";ctx.fillRect(0,H-30,W,30);
+  ctx.fillStyle="#fed7aa";ctx.font="800 11.5px system-ui";
+  ctx.fillText("🌡️ THERMAL SIMULATION — আসল তাপ মাপে না · "+thermalPalette.toUpperCase(),cx,H-11);
+}
+function setThermal(on){
+  thermalOn=on;
+  $("thermalCanvas").style.display=on?"block":"none";
+  $("thermalTag").classList.toggle("on",on);
+  $("thermalBtn").classList.toggle("on",on);
+  const chip=document.querySelector('[data-smart="thermal"]');if(chip)chip.classList.toggle("on",on);
+  clearInterval(thermalTimer);
+  if(on){thermalTick();thermalTimer=setInterval(thermalTick,perfMode==="eco"?260:130);
+    showToast("🌡️ Thermal Simulation চালু — আসল থার্মাল সেন্সর নয়, তাপ মাপে না")}
+  refreshCode();
+}
+$("thermalBtn").addEventListener("click",()=>setThermal(!thermalOn));
+$("thermalChips").addEventListener("click",e=>{
+  const b=e.target.closest("[data-thermal]");if(!b)return;
+  thermalPalette=b.dataset.thermal;thermalLut=thermalLUT(thermalPalette);
+  markChips("thermalChips","thermal",thermalPalette);
+  if(!thermalOn)setThermal(true);else thermalTick();
+  showToast("🌡️ Palette: "+b.textContent);
+});
+
+/* ---------- Satellite Live: real open data, no API key ---------- */
+let satTimer=null,satData=null,satTrack=[],satLoc={lat:23.8103,lon:90.4125,label:"ঢাকা (ডিফল্ট)"};
+const SAT_CACHE_KEY="spc-sat-cache-v1";
+let satPassCache=null;
+function satCacheSave(){try{localStorage.setItem(SAT_CACHE_KEY,JSON.stringify({t:Date.now(),iss:satData,track:satTrack,pass:satPassCache}))}catch(e){}}
+function satCacheLoad(){try{return JSON.parse(localStorage.getItem(SAT_CACHE_KEY)||"null")}catch(e){return null}}
+async function fetchJSON(url,ms){
+  const ctl=new AbortController();const to=setTimeout(()=>ctl.abort(),ms||9000);
+  try{const r=await fetch(url,{signal:ctl.signal});if(!r.ok)throw new Error("HTTP "+r.status);return await r.json()}
+  finally{clearTimeout(to)}
+}
+function haversineKm(a,b,c,d){
+  const R=6371,rad=x=>x*Math.PI/180,dLa=rad(c-a),dLo=rad(d-b);
+  const h=Math.sin(dLa/2)**2+Math.cos(rad(a))*Math.cos(rad(c))*Math.sin(dLo/2)**2;
+  return 2*R*Math.asin(Math.sqrt(h));
+}
+const LAND=[
+[[-168,66],[-140,70],[-125,71],[-110,68],[-95,69],[-85,66],[-80,73],[-75,72],[-65,62],[-55,52],[-65,45],[-70,42],[-74,39],[-76,35],[-81,31],[-81,26],[-84,30],[-89,30],[-94,29],[-97,26],[-97,22],[-94,18],[-87,21],[-90,14],[-83,9],[-78,8],[-83,15],[-87,13],[-92,15],[-97,16],[-105,20],[-110,24],[-114,30],[-117,33],[-122,37],[-124,46],[-130,54],[-140,60],[-152,60],[-162,62]],
+[[-58,64],[-52,60],[-44,60],[-40,63],[-32,68],[-22,70],[-20,76],[-30,82],[-50,80],[-58,76],[-55,70]],
+[[-78,8],[-72,12],[-64,10],[-52,5],[-44,-3],[-35,-8],[-39,-15],[-41,-23],[-48,-28],[-52,-33],[-58,-39],[-65,-41],[-65,-45],[-67,-50],[-68,-55],[-71,-54],[-74,-50],[-74,-44],[-73,-37],[-71,-30],[-70,-20],[-70,-15],[-75,-15],[-79,-8],[-80,-4],[-80,1],[-77,4]],
+[[-6,35],[10,37],[11,34],[20,32],[30,31],[34,28],[38,22],[43,12],[48,11],[51,10],[48,5],[42,-2],[40,-10],[38,-18],[35,-24],[32,-29],[27,-34],[20,-35],[17,-32],[14,-22],[12,-15],[13,-5],[9,0],[9,4],[-8,5],[-13,8],[-17,15],[-16,21],[-15,25],[-10,31]],
+[[-9,43],[-2,44],[0,46],[-5,48],[0,50],[5,53],[8,55],[8,57],[12,56],[18,56],[21,59],[18,60],[12,62],[5,60],[5,58],[10,59],[18,69],[30,70],[45,68],[60,69],[75,72],[90,75],[105,77],[120,73],[140,72],[160,70],[178,66],[170,60],[160,55],[156,51],[142,50],[141,45],[140,40],[135,35],[129,33],[122,31],[121,25],[114,22],[110,20],[108,12],[104,8],[100,6],[98,10],[94,17],[92,21],[88,22],[84,19],[80,13],[77,8],[74,13],[72,20],[66,25],[61,25],[57,27],[52,26],[54,24],[59,22],[55,17],[48,14],[43,12],[42,15],[39,21],[35,29],[34,31],[36,36],[30,36],[27,37],[23,36],[22,37],[19,40],[15,38],[16,40],[12,44],[8,44],[3,43],[0,39],[-2,37],[-9,37],[-9,43]],
+[[-5,50],[-3,53],[-5,55],[-3,58],[-1,57],[0,53],[1,51]],
+[[130,31],[133,34],[137,35],[140,36],[141,40],[142,44],[140,42],[139,38],[135,34],[131,33]],
+[[95,5],[100,0],[104,-3],[106,-6],[102,-4],[98,2]],
+[[109,1],[113,4],[117,6],[119,1],[117,-3],[110,-3]],
+[[131,-1],[136,-2],[141,-3],[146,-6],[150,-9],[147,-9],[142,-8],[136,-4],[132,-4]],
+[[113,-22],[114,-28],[115,-34],[118,-35],[124,-33],[130,-32],[136,-35],[140,-38],[145,-38],[150,-37],[153,-30],[153,-25],[151,-20],[146,-19],[143,-15],[142,-11],[142,-14],[136,-15],[136,-12],[132,-11],[126,-14],[122,-17],[118,-20]],
+[[167,-45],[172,-41],[174,-39],[176,-38],[174,-37],[173,-35],[175,-37],[172,-41],[169,-46]]
+];
+function drawSatMap(){
+  const cv=$("satMap"),ctx=cv.getContext("2d"),W=cv.width,H=cv.height;
+  ctx.clearRect(0,0,W,H);
+  const X=lon=>(lon+180)/360*W, Y=lat=>(90-lat)/180*H;
+  ctx.strokeStyle="rgba(103,232,249,.16)";ctx.lineWidth=1;
+  for(let lon=-180;lon<=180;lon+=30){ctx.beginPath();ctx.moveTo(X(lon),0);ctx.lineTo(X(lon),H);ctx.stroke()}
+  for(let lat=-60;lat<=60;lat+=30){ctx.beginPath();ctx.moveTo(0,Y(lat));ctx.lineTo(W,Y(lat));ctx.stroke()}
+  ctx.fillStyle="rgba(34,211,238,.20)";ctx.strokeStyle="rgba(103,232,249,.65)";
+  LAND.forEach(poly=>{ctx.beginPath();poly.forEach((pt,i)=>i?ctx.lineTo(X(pt[0]),Y(pt[1])):ctx.moveTo(X(pt[0]),Y(pt[1])));ctx.closePath();ctx.fill();ctx.stroke()});
+  /* ground track */
+  if(satTrack.length>1){
+    ctx.strokeStyle="#fbbf24";ctx.lineWidth=2;ctx.shadowColor="#fbbf24";ctx.shadowBlur=6;ctx.beginPath();
+    let pen=false;
+    satTrack.forEach(pt=>{
+      if(pen&&Math.abs(pt.longitude-(satTrack[satTrack.indexOf(pt)-1]||pt).longitude)>180)pen=false;
+      if(!pen){ctx.moveTo(X(pt.longitude),Y(pt.latitude));pen=true}else ctx.lineTo(X(pt.longitude),Y(pt.latitude));
+    });
+    ctx.stroke();ctx.shadowBlur=0;
+  }
+  /* user location */
+  ctx.fillStyle="#34d399";ctx.shadowColor="#34d399";ctx.shadowBlur=12;
+  ctx.beginPath();ctx.arc(X(satLoc.lon),Y(satLoc.lat),5,0,Math.PI*2);ctx.fill();ctx.shadowBlur=0;
+  ctx.font="800 12px system-ui";ctx.textAlign="left";ctx.fillText("📍 "+satLoc.label,X(satLoc.lon)+8,Y(satLoc.lat)-8);
+  if(satData){
+    const x=X(satData.longitude),y=Y(satData.latitude);
+    /* footprint circle approx */
+    const fpR=(satData.footprint||4500)/2/111/180*H;
+    ctx.strokeStyle="rgba(232,121,249,.55)";ctx.fillStyle="rgba(232,121,249,.10)";ctx.lineWidth=1.6;
+    ctx.beginPath();ctx.arc(x,y,fpR,0,Math.PI*2);ctx.fill();ctx.stroke();
+    ctx.fillStyle="#fff";ctx.shadowColor="#e879f9";ctx.shadowBlur=16;
+    ctx.beginPath();ctx.arc(x,y,6,0,Math.PI*2);ctx.fill();ctx.shadowBlur=0;
+    ctx.font="900 14px system-ui";ctx.fillStyle="#f5d0fe";
+    ctx.fillText("🛰️ ISS",Math.min(W-64,x+10),Math.max(16,y-10));
+    if(satData.solar_lat!=null){
+      const sx=X(((satData.solar_lon+180)%360)-180),sy=Y(satData.solar_lat);
+      ctx.font="15px system-ui";ctx.fillText("☀️",sx-8,sy+5);
+    }
+  }
+  ctx.fillStyle="rgba(159,179,200,.9)";ctx.font="700 10px system-ui";ctx.textAlign="left";
+  ctx.fillText("স্কিম্যাটিক মানচিত্র · হলুদ লাইন = আগামী ~৯০ মিনিটের ISS পথ · বেগুনি বৃত্ত = ISS দৃশ্যমান এলাকা",8,H-8);
+}
+function fmtLatLon(lat,lon){
+  return Math.abs(lat).toFixed(2)+"° "+(lat>=0?"N":"S")+", "+Math.abs(lon).toFixed(2)+"° "+(lon>=0?"E":"W");
+}
+function renderSat(ageNote){
+  if(!satData)return;
+  $("satPos").textContent=fmtLatLon(satData.latitude,satData.longitude);
+  $("satVis").textContent=satData.visibility==="daylight"?"☀️ দিনের আলোতে আছে":"🌑 পৃথিবীর ছায়ায় (eclipsed)";
+  $("satAlt").textContent=Math.round(satData.altitude)+" km · "+Math.round(satData.velocity).toLocaleString()+" km/h";
+  $("satFoot").textContent="দৃশ্যমান এলাকা ব্যাস ~"+Math.round(satData.footprint).toLocaleString()+" km";
+  const dist=haversineKm(satLoc.lat,satLoc.lon,satData.latitude,satData.longitude);
+  $("satDist").textContent="~"+Math.round(dist).toLocaleString()+" km (মাটির উপর দিয়ে)";
+  $("satLocLbl").textContent=satLoc.label+" · "+fmtLatLon(satLoc.lat,satLoc.lon);
+  $("satAge").textContent=ageNote||"";
+  drawSatMap();
+}
+async function loadSatPass(){
+  try{
+    const now=Math.floor(Date.now()/1000),stamps=[];
+    for(let i=0;i<=72;i++)stamps.push(now+i*300);
+    const pts=await fetchJSON("https://api.wheretheiss.at/v1/satellites/25544/positions?timestamps="+stamps.join(","),12000);
+    satTrack=pts.slice(0,19);
+    let best=null;
+    pts.forEach(pt=>{
+      const d=haversineKm(satLoc.lat,satLoc.lon,pt.latitude,pt.longitude);
+      if(!best||d<best.d)best={d,pt};
+    });
+    if(best){
+      const when=new Date(best.pt.timestamp*1000);
+      const timeStr=new Intl.DateTimeFormat("bn-BD",{timeZone:"Asia/Dhaka",hour:"numeric",minute:"2-digit",hour12:true}).format(when);
+      const dayStr=new Intl.DateTimeFormat("bn-BD",{timeZone:"Asia/Dhaka",weekday:"short",day:"numeric",month:"short"}).format(when);
+      const mins=Math.max(0,Math.round((best.pt.timestamp-now)/60));
+      $("satPass").textContent=dayStr+" · "+timeStr+" (ঢাকা)";
+      const psi=best.d/6371,Re=6371,h=best.pt.altitude||420;
+      const elev=Math.atan2(Math.cos(psi)-Re/(Re+h),Math.sin(psi))*180/Math.PI;
+      $("satPassInfo").textContent="আর ~"+mins+" মিনিট পরে · সবচেয়ে কাছে ~"+Math.round(best.d).toLocaleString()+" km"+
+        (elev>0?" · আকাশে ~"+Math.round(elev)+"° উঁচুতে উঠতে পারে":" · দিগন্তের নিচে থাকতে পারে")+
+        (best.pt.visibility==="eclipsed"?" · তখন ISS ছায়ায়":" · তখন ISS রোদে")+
+        "। খালি চোখে দেখা নির্ভর করে তোমার আকাশ অন্ধকার কিনা তার উপর।";
+    }
+    satPassCache={title:$("satPass").textContent,info:$("satPassInfo").textContent};
+    satCacheSave();drawSatMap();
+  }catch(e){
+    const c=satCacheLoad();
+    if(c&&c.pass){$("satPass").textContent=c.pass.title;$("satPassInfo").textContent=c.pass.info+" (ক্যাশ)";return}
+    $("satPass").textContent="পাস হিসাব হয়নি";
+    $("satPassInfo").textContent="ইন্টারনেট এলে রিফ্রেশ চাপো — আগের ক্যাশ থাকলে উপরে দেখাচ্ছে।";
+  }
+}
+async function loadSatExtras(){
+  try{
+    const tle=await fetchJSON("https://tle.ivanstanojevic.me/api/tle/25544",10000);
+    $("satTle").innerHTML=(tle.name||"ISS")+" · epoch "+String(tle.date||"").slice(0,10)+"<br>"+tle.line1+"<br>"+tle.line2;
+  }catch(e){$("satTle").textContent="TLE লোড হয়নি — ইন্টারনেট এলে রিফ্রেশ করো।"}
+  const img=$("himawariImg");
+  img.onerror=()=>{img.alt="Himawari ছবি লোড হয়নি — ইন্টারনেট চেক করে রিফ্রেশ করো"};
+  img.src="https://www.data.jma.go.jp/mscweb/data/himawari/img/fd_/fd__trm_0000.jpg?t="+Date.now();
+  try{
+    const nasa=await fetchJSON("https://images-api.nasa.gov/search?q="+encodeURIComponent("earth from ISS")+"&media_type=image&page_size=12",10000);
+    const items=(nasa.collection&&nasa.collection.items||[]).filter(it=>it.links&&it.links[0]&&it.links[0].href);
+    if(items.length){
+      const pick=items[Math.floor(Math.random()*items.length)];
+      $("nasaImg").src=pick.links[0].href;
+      const d=(pick.data&&pick.data[0])||{};
+      $("nasaCap").textContent="NASA: "+(d.title||"Earth from ISS")+(d.date_created?" · "+String(d.date_created).slice(0,10):"");
+    }
+  }catch(e){$("nasaCap").textContent="NASA ছবি লোড হয়নি — ইন্টারনেট এলে রিফ্রেশ করো।"}
+}
+async function loadSatellite(manual){
+  try{
+    satData=await fetchJSON("https://api.wheretheiss.at/v1/satellites/25544",9000);
+    renderSat("· লাইভ ✓ "+new Intl.DateTimeFormat("bn-BD",{timeZone:"Asia/Dhaka",hour:"numeric",minute:"2-digit",second:"2-digit",hour12:true}).format(new Date()));
+    satCacheSave();
+    if(manual)showToast("🛰️ ISS লাইভ ডাটা আপডেট হয়েছে");
+  }catch(e){
+    const cache=satCacheLoad();
+    if(cache&&cache.iss){
+      satData=cache.iss;satTrack=cache.track||[];
+      const ageMin=Math.max(1,Math.round((Date.now()-cache.t)/60000));
+      renderSat("· 📴 অফলাইন ক্যাশ ("+ageMin+" মিনিট আগের)");
+      if(manual)showToast("📴 ইন্টারনেট নেই — শেষ ক্যাশ করা ISS ডাটা দেখাচ্ছি");
+    }else{
+      $("satPos").textContent="ডাটা আসেনি";
+      $("satVis").textContent="ইন্টারনেট চালু করে রিফ্রেশ চাপো।";
+      drawSatMap();
+    }
+  }
+}
+function setSatellite(on){
+  satOn=on;$("satPanel").classList.toggle("on",on);$("satBtn").classList.toggle("on",on);
+  const chip=document.querySelector('[data-smart="satellite"]');if(chip)chip.classList.toggle("on",on);
+  clearInterval(satTimer);
+  if(on){
+    drawSatMap();loadSatellite(false);loadSatPass();loadSatExtras();
+    satTimer=setInterval(()=>{if(satOn)loadSatellite(false)},5000);
+    showToast("🛰️ Satellite Live — আসল ISS ডাটা");
+  }
+  refreshCode();
+}
+$("satBtn").addEventListener("click",()=>setSatellite(!satOn));
+$("satCloseBtn").addEventListener("click",()=>setSatellite(false));
+$("satRefreshBtn").addEventListener("click",()=>{loadSatellite(true);loadSatPass();loadSatExtras()});
+$("satLocBtn").addEventListener("click",async()=>{
+  if(window.AndroidBridge&&AndroidBridge.requestLocation){
+    const granted=await new Promise(res=>{
+      window.__cthLocationPermission=v=>res(!!v);
+      try{AndroidBridge.requestLocation()}catch(e){res(true)}
+      setTimeout(()=>res(true),15000);
+    });
+    if(!granted){showToast("লোকেশন পার্মিশন দেওয়া হয়নি — ঢাকা ডিফল্টই থাকলো");return}
+  }
+  if(!navigator.geolocation){showToast("এই ডিভাইসে লোকেশন API নেই — ঢাকা ডিফল্ট");return}
+  showToast("📍 লোকেশন খুঁজছি…");
+  navigator.geolocation.getCurrentPosition(pos=>{
+    satLoc={lat:pos.coords.latitude,lon:pos.coords.longitude,label:"তোমার লোকেশন"};
+    renderSat();loadSatPass();
+    showToast("📍 লোকেশন পেয়েছি — দূরত্ব/পাস আপডেট হলো");
+  },err=>{showToast("লোকেশন পাওয়া যায়নি ("+err.code+") — ঢাকা ডিফল্টই থাকলো")},
+  {timeout:12000,maximumAge:300000});
+});
+
+/* ---------- Telemetry HUD ---------- */
+let telemetryOn=false,telTimer=null,telFrames=0,telFpsT=performance.now(),telHeading=null;
+(function fpsLoop(){telFrames++;const now=performance.now();
+  if(now-telFpsT>=1000){if(telemetryOn)$("telFps").textContent=Math.round(telFrames*1000/(now-telFpsT));telFrames=0;telFpsT=now}
+  requestAnimationFrame(fpsLoop)})();
+addEventListener("deviceorientation",e=>{
+  const h=e.webkitCompassHeading!=null?e.webkitCompassHeading:(e.alpha!=null?(360-e.alpha)%360:null);
+  if(h!=null)telHeading=h;
+});
+function telTick(){
+  const c=navigator.connection||{};
+  $("telNet").textContent=navigator.onLine?((c.effectiveType||"online").toUpperCase()+(c.downlink?" "+c.downlink+"Mbps":"")):"OFFLINE";
+  $("telUtc").textContent=new Date().toISOString().slice(11,19);
+  if(telHeading!=null){
+    const dirs=["N","NE","E","SE","S","SW","W","NW"];
+    $("telCompass").textContent=Math.round(telHeading)+"° "+dirs[Math.round(telHeading/45)%8];
+  }
+  if(navigator.getBattery)navigator.getBattery().then(b=>{
+    $("telBat").textContent=Math.round(b.level*100)+"%"+(b.charging?" ⚡":"");
+  }).catch(()=>{});
+}
+function setTelemetry(on){
+  telemetryOn=on;$("telemetry").classList.toggle("on",on);
+  const chip=document.querySelector('[data-smart="telemetry"]');if(chip)chip.classList.toggle("on",on);
+  clearInterval(telTimer);
+  if(on){
+    if(window.DeviceOrientationEvent&&DeviceOrientationEvent.requestPermission)
+      DeviceOrientationEvent.requestPermission().catch(()=>{});
+    telTick();telTimer=setInterval(telTick,1000);
+    showToast("📟 Telemetry HUD চালু — FPS / ব্যাটারি / নেট / কম্পাস / UTC");
+  }
+}
+
 /* deep-link: ?demo=1 opens demo mode (used for screenshots / preview) */
-const _q=new URLSearchParams(location.search);if(_q.get("demo")==="1"){startDemo();if(_q.get("gesture")==="1")setGesture(true);if(_q.get("face")==="1")setFace(true);if(_q.get("smart")==="1"){setWifi(true);setMotion(true);setAir(true);setFilterByName("nightvision");$("nightBtn").classList.add("on");setMask("hacker");document.body.dataset.theme="hacker"}}else if(_q.get("autostart")==="1")startCamera();
+const _q=new URLSearchParams(location.search);if(_q.get("demo")==="1"){startDemo();if(_q.get("gesture")==="1")setGesture(true);if(_q.get("face")==="1")setFace(true);if(_q.get("thermal")==="1")setThermal(true);if(_q.get("sat")==="1")setSatellite(true);if(_q.get("telemetry")==="1")setTelemetry(true);if(_q.get("smart")==="1"){setWifi(true);setMotion(true);setAir(true);setFilterByName("nightvision");$("nightBtn").classList.add("on");setMask("hacker");document.body.dataset.theme="hacker"}}else if(_q.get("autostart")==="1")startCamera();
 </script>
 </body>
 </html>

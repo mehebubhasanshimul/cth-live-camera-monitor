@@ -34,7 +34,7 @@ import android.net.wifi.WifiManager
 import org.json.JSONObject
 
 /**
- * Stable WebView host (v2.3.0 crash fix):
+ * Stable WebView host (v2.4.0):
  * - No camera permission request at launch (only when user picks Camera mode).
  * - Assets served over https://appassets.androidplatform.net via shouldInterceptRequest
  *   (secure origin for getUserMedia + ES module import; no file:// universal access).
@@ -103,8 +103,8 @@ class MainActivity : Activity() {
         @JavascriptInterface
         fun appVersion(): String = try {
             @Suppress("DEPRECATION")
-            packageManager.getPackageInfo(packageName, 0).versionName ?: "2.3.0"
-        } catch (_: Exception) { "2.3.0" }
+            packageManager.getPackageInfo(packageName, 0).versionName ?: "2.4.0"
+        } catch (_: Exception) { "2.4.0" }
 
         /** In-app update: download the release APK and open the system installer.
          *  Same package + stable signing key => in-place update, no uninstall. */
@@ -204,6 +204,25 @@ class MainActivity : Activity() {
             } catch (_: Exception) { "{\"connected\":false}" }
         }
 
+        /** Optional location for Satellite screen distance/pass. Only asked
+         *  when the user taps the location button; never at launch. */
+        @JavascriptInterface
+        fun requestLocation() {
+            runOnUiThread {
+                try {
+                    val ok = checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED ||
+                        checkSelfPermission(Manifest.permission.ACCESS_COARSE_LOCATION) == PackageManager.PERMISSION_GRANTED
+                    if (ok) notifyLocationPermission(true)
+                    else requestPermissions(
+                        arrayOf(
+                            Manifest.permission.ACCESS_FINE_LOCATION,
+                            Manifest.permission.ACCESS_COARSE_LOCATION
+                        ), 8
+                    )
+                } catch (_: Exception) { notifyLocationPermission(false) }
+            }
+        }
+
         @JavascriptInterface
         fun requestCamera() {
             runOnUiThread {
@@ -213,6 +232,14 @@ class MainActivity : Activity() {
                 } catch (_: Exception) { notifyCameraPermission(false) }
             }
         }
+    }
+
+    private fun notifyLocationPermission(granted: Boolean) {
+        try {
+            web?.evaluateJavascript(
+                "window.__cthLocationPermission && window.__cthLocationPermission($granted)", null
+            )
+        } catch (_: Exception) { }
     }
 
     private fun notifyCameraPermission(granted: Boolean) {
@@ -227,6 +254,13 @@ class MainActivity : Activity() {
         requestCode: Int, permissions: Array<out String>, grantResults: IntArray
     ) {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults)
+        if (requestCode == 8) {
+            val granted = grantResults.any { it == PackageManager.PERMISSION_GRANTED }
+            notifyLocationPermission(granted)
+            val cb = pendingGeoCallback
+            pendingGeoCallback = null
+            try { cb?.invoke(pendingGeoOrigin, granted, false) } catch (_: Exception) { }
+        }
         if (requestCode == 7) {
             val granted = grantResults.isNotEmpty() &&
                 grantResults[0] == PackageManager.PERMISSION_GRANTED
@@ -247,6 +281,8 @@ class MainActivity : Activity() {
     }
 
     private var pendingPermissionRequest: PermissionRequest? = null
+    private var pendingGeoOrigin: String? = null
+    private var pendingGeoCallback: android.webkit.GeolocationPermissions.Callback? = null
 
     private fun hideSystemBars() {
         try {
@@ -344,7 +380,33 @@ class MainActivity : Activity() {
                 return true
             }
         }
+        w.settings.setGeolocationEnabled(true)
         w.webChromeClient = object : WebChromeClient() {
+            override fun onGeolocationPermissionsShowPrompt(
+                origin: String?,
+                callback: android.webkit.GeolocationPermissions.Callback?
+            ) {
+                runOnUiThread {
+                    try {
+                        val ok = checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED ||
+                            checkSelfPermission(Manifest.permission.ACCESS_COARSE_LOCATION) == PackageManager.PERMISSION_GRANTED
+                        if (ok) callback?.invoke(origin, true, false)
+                        else {
+                            pendingGeoOrigin = origin
+                            pendingGeoCallback = callback
+                            requestPermissions(
+                                arrayOf(
+                                    Manifest.permission.ACCESS_FINE_LOCATION,
+                                    Manifest.permission.ACCESS_COARSE_LOCATION
+                                ), 8
+                            )
+                        }
+                    } catch (_: Exception) {
+                        try { callback?.invoke(origin, false, false) } catch (_: Exception) { }
+                    }
+                }
+            }
+
             override fun onPermissionRequest(request: PermissionRequest) {
                 runOnUiThread {
                     try {
