@@ -103,8 +103,8 @@ class MainActivity : Activity() {
         @JavascriptInterface
         fun appVersion(): String = try {
             @Suppress("DEPRECATION")
-            packageManager.getPackageInfo(packageName, 0).versionName ?: "2.4.0"
-        } catch (_: Exception) { "2.4.0" }
+            packageManager.getPackageInfo(packageName, 0).versionName ?: "2.8.0"
+        } catch (_: Exception) { "2.8.0" }
 
         /** In-app update: download the release APK and open the system installer.
          *  Same package + stable signing key => in-place update, no uninstall. */
@@ -133,16 +133,42 @@ class MainActivity : Activity() {
                         }
                         return@Thread
                     }
+                    runOnUiThread {
+                        Toast.makeText(this@MainActivity, "আপডেট ডাউনলোড হচ্ছে… একটু অপেক্ষা করো", Toast.LENGTH_LONG).show()
+                    }
                     val dir = java.io.File(cacheDir, "updates").apply { mkdirs() }
                     val apk = java.io.File(dir, "app-debug.apk")
-                    var conn = java.net.URL(url).openConnection() as java.net.HttpURLConnection
-                    conn.instanceFollowRedirects = true
-                    conn.connectTimeout = 20000
-                    conn.readTimeout = 60000
-                    conn.inputStream.use { input ->
-                        apk.outputStream().use { output -> input.copyTo(output) }
+                    // Manual redirect follow: GitHub releases redirect to a
+                    // different host, which HttpURLConnection may not follow.
+                    var current = url
+                    var done = false
+                    for (hop in 0..6) {
+                        val conn = java.net.URL(current).openConnection() as java.net.HttpURLConnection
+                        conn.instanceFollowRedirects = false
+                        conn.connectTimeout = 20000
+                        conn.readTimeout = 60000
+                        conn.setRequestProperty("User-Agent", "SUPER-POWER-CAMERA")
+                        val code = conn.responseCode
+                        if (code in 300..399) {
+                            val loc = conn.getHeaderField("Location")
+                                ?: throw Exception("Redirect পাওয়া যায়নি")
+                            current = java.net.URL(java.net.URL(current), loc).toString()
+                            conn.disconnect()
+                            continue
+                        }
+                        if (code != 200) throw Exception("সার্ভার HTTP $code")
+                        conn.inputStream.use { input ->
+                            apk.outputStream().use { output -> input.copyTo(output) }
+                        }
+                        done = true
+                        break
                     }
+                    if (!done) throw Exception("অনেক বেশি redirect")
                     if (apk.length() < 10000) throw Exception("ডাউনলোড অসম্পূর্ণ")
+                    val head = ByteArray(2)
+                    apk.inputStream().use { it.read(head) }
+                    if (head[0] != 'P'.code.toByte() || head[1] != 'K'.code.toByte())
+                        throw Exception("APK ফাইল ঠিক নেই, আবার চেষ্টা করো")
                     val uri = androidx.core.content.FileProvider.getUriForFile(
                         this@MainActivity,
                         "com.cyberteamhelp.livecameramonitor.fileprovider",
@@ -442,6 +468,20 @@ class MainActivity : Activity() {
         super.onResume()
         hideSystemBars()
         try { web?.onResume() } catch (_: Exception) { }
+    }
+
+    @Deprecated("Deprecated in Java")
+    override fun onBackPressed() {
+        val w = web
+        if (w == null) { super.onBackPressed(); return }
+        // Close the topmost in-app panel first; exit only when nothing is open.
+        w.evaluateJavascript(
+            "(function(){try{return window.__cthBack?window.__cthBack():false}catch(e){return false}})()"
+        ) { result ->
+            if (result != "true") {
+                @Suppress("DEPRECATION") super.onBackPressed()
+            }
+        }
     }
 
     override fun onDestroy() {
